@@ -8,21 +8,31 @@
  * This module is pure -- no I/O, no clock -- and is the one rule set used by the background ingest, the
  * live odometer and the daily ledger, so cumulative and daily mileage are derived from the same evidence.
  *
- * Readings are processed in ARRIVAL order (Traccar's position id order), the order in which Traccar's own
- * cumulative totalDistance is computed. Fix time is used only to bound plausibility and to attribute
+ * Readings are processed in ARRIVAL order (Traccar's position id order), but a counter value is only
+ * comparable with the watermark when its FIX TIME is not older than the watermark's. Traccar computes
+ * totalDistance in arrival order, so when a tracker flushes stored positions while live ones keep arriving
+ * (after an outage, 2026-10-25) each stored position carries the live counter plus the distance between the two
+ * places -- a phantom step every time delivery switches stream. A reading older than the watermark therefore
+ * belongs to a different delivery stream: it is set aside (never counted, never suspected as a reset), and the
+ * raw position stays in Traccar for reconstruction. Fix time otherwise only bounds plausibility and attributes
  * increments to time. The raw positions are never altered; this only decides what counts.
  *
  * Rules, in order, for a reading with counter `raw` against the state's raw watermark `w`
  * (dc = raw - w, dt = elapsed time between the two fixes):
- *   1. no usable counter                                         ignored   (never treated as zero)
+ *   1. no usable counter, or a fix time in the future            ignored   (never treated as zero)
  *   2. same position / same counter at an older time             duplicate
+ *   2b. fix time older than the watermark's                      late_deferred: set aside, state untouched
  *   3. |dc| <= 0.05 km                                           stationary wobble; a rise is added, a dip ignored
  *   4. 0 < dc <= plausible(dt)                                   ACCEPTED  (a 'span' if dt > 30 min: its day is unknown)
  *   5. dc too large but raw/1000 would be plausible              ACCEPTED corrected   (unit_corrected)
  *   6. dc < 0 and raw + modulus - w is plausible for a known     ACCEPTED as a counter rollover
  *      counter width (65,536 / 100,000 / ... km)
+ *   6b. a SMALL dc < 0 (a few km on a long counter)              dip_held: out-of-order disorder is not a reset;
+ *                                                                 the high-water mark stands, nothing is counted
  *   7. anything else                                             QUARANTINED: the accepted counter does not
  *                                                                 move, and the reading is remembered as pending
+ * Conservation: apart from a confirmed reset or level shift, the accepted counter never rises by more than the
+ * tracker's own counter has risen above its previous high-water mark.
  * While a reading is pending, each next reading either
  *   - is plausible against the OLD watermark  -> the pending one was a spike: discarded, never counted;
  *   - or continues consistently from the pending reading -> after 3 consistent readings the new level is
@@ -46,7 +56,18 @@ export const ACCEPTANCE = Object.freeze({
   ROLLOVER_MODULI_KM: Object.freeze([65_536, 100_000, 1_000_000, 1_048_576, 16_777_216]),
   UNIT_RATIO_MIN: 500,
   UNIT_RATIO_MAX: 2000,
+  /** A drop no larger than this (km, capped by MINOR_DIP_FRACTION of the counter) is disorder, not a reset. */
+  MINOR_DIP_MAX_KM: 50,
+  MINOR_DIP_FRACTION: 0.05,
+  /** A fix time further ahead of the clock than this cannot be real. */
+  FUTURE_SLACK_MS: 10 * 60 * 1000,
 });
+
+/** Largest drop (km) that is treated as out-of-order disorder rather than as a counter reset. */
+export function minorDipKm(watermarkKm) {
+  const w = Number.isFinite(watermarkKm) ? Math.max(watermarkKm, 0) : 0;
+  return Math.max(1, Math.min(ACCEPTANCE.MINOR_DIP_MAX_KM, ACCEPTANCE.MINOR_DIP_FRACTION * w));
+}
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -108,6 +129,8 @@ function classifyStep(state, reading) {
     }
   }
 
+  if (dc < 0 && -dc <= minorDipKm(state.rawKm)) return { kind: 'minor_dip', dc };
+
   return { kind: 'implausible', dc };
 }
 
@@ -139,12 +162,28 @@ function continuesPending(pending, reading) {
  * @param {{ rawKm:number, fixMs:number, positionId?:number }} reading counter already in km
  * @returns {{ state: object, events: object[], increments: { fromMs:number, toMs:number, km:number, kind:'continuous'|'span' }[] }}
  */
-export function acceptCounterReading(state, reading) {
-  if (!usable(reading)) return done(state, [{ type: 'ignored', reason: 'no_counter' }]);
+export function acceptCounterReading(inputState, reading, context = {}) {
+  if (!usable(reading)) return done(inputState, [{ type: 'ignored', reason: 'no_counter' }]);
+
+  // With a clock, a fix time ahead of it cannot be real: it must neither count nor push the watermark's time into
+  // the future (every later, genuine reading would then look "late" and the odometer would freeze).
+  let state = inputState;
+  if (Number.isFinite(context.nowMs)) {
+    const horizon = context.nowMs + ACCEPTANCE.FUTURE_SLACK_MS;
+    if (reading.fixMs > horizon) return done(inputState, [{ type: 'ignored', reason: 'future_fix' }]);
+    // heal a watermark whose time was already pushed into the future: its true time is unknown, so fall back to a
+    // day before this reading (a generous but bounded plausibility window) instead of rejecting readings forever
+    if (state.fixMs > horizon) state = { ...state, fixMs: reading.fixMs - DAY_MS };
+  }
 
   if ((reading.rawKm === state.rawKm && reading.fixMs <= state.fixMs)
     || (reading.positionId != null && reading.positionId === state.positionId)) {
     return done(state, [{ type: 'duplicate' }]);
+  }
+
+  // A stored position delivered after a newer one: its counter belongs to another delivery stream.
+  if (reading.fixMs < state.fixMs) {
+    return done(state, [{ type: 'late_deferred', lagMs: state.fixMs - reading.fixMs, positionId: reading.positionId ?? null }]);
   }
 
   if (state.pending) return acceptWhilePending(state, reading);
@@ -158,6 +197,9 @@ function acceptAgainstWatermark(state, reading) {
     case 'dip':
       // a dip inside the noise band: the high-water mark stands
       return done({ ...state, fixMs: Math.max(state.fixMs, reading.fixMs), positionId: reading.positionId ?? state.positionId });
+    case 'minor_dip':
+      return done({ ...state, fixMs: Math.max(state.fixMs, reading.fixMs), positionId: reading.positionId ?? state.positionId },
+        [{ type: 'dip_held', dipKm: -step.dc }]);
     case 'tick':
     case 'step': {
       const inc = increment(state, reading, step.dc);
@@ -243,12 +285,12 @@ function confirmPending(state, pending, readings) {
 }
 
 /** Feed many readings in order and collect everything. */
-export function replay(state, readings) {
+export function replay(state, readings, context = {}) {
   let current = state;
   const events = [];
   const increments = [];
   for (const reading of readings) {
-    const next = acceptCounterReading(current, reading);
+    const next = acceptCounterReading(current, reading, context);
     current = next.state;
     events.push(...next.events);
     increments.push(...next.increments);

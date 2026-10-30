@@ -109,11 +109,14 @@ For a reading with counter `raw` against the watermark `w` (`dc = raw − w`, `d
 | # | Case | Outcome |
 |---|------|---------|
 | 1 | no usable counter | ignored (never treated as zero) |
+| 1b | fix time in the future (more than 10 min ahead of the clock) | ignored; a watermark already poisoned this way is healed |
 | 2 | same position / same counter at an older time | duplicate, ignored |
+| 2b | **fix time older than the watermark's** (a stored position delivered after a newer one) | **`late_deferred`**: set aside, state untouched, never counted, never suspected as a reset |
 | 3 | `|dc| ≤ 0.05 km` | stationary wobble: a rise is added, a dip ignored |
 | 4 | `0 < dc ≤ plausible(dt)` (180 km/h, ≤ 1,500 km/day, +1 km slack) | **accepted**; if `dt > 30 min` it is a *span* (its day is unknown) |
 | 5 | `dc` too large but `raw/1000` is plausible | accepted **corrected** (`unit_corrected`: counter sent in metres) |
 | 6 | `dc < 0` and `raw + modulus − w` is plausible for a known counter width (65,536 / 100,000 / 1,000,000 / 1,048,576 / 16,777,216 km) | accepted as a **rollover** |
+| 6b | a *small* `dc < 0` (≤ min(50 km, 5 % of the counter), at least 1 km) | **`dip_held`**: out-of-order disorder is not a reset; the high-water mark stands and nothing is counted |
 | 7 | anything else | **quarantined**: accepted counter does not move; the reading is held as *pending* |
 
 While a reading is pending, each next reading either
@@ -124,6 +127,20 @@ While a reading is pending, each next reading either
 - is consistent with neither → the pending reading is replaced (a flapping counter never gets in).
 
 Invariant (tested over thousands of random steps): `acceptedKm = start + Σ accepted increments`.
+Conservation: apart from a confirmed reset or level shift, the accepted counter never rises by more than the
+tracker's own counter has risen above its previous high-water mark.
+
+**Why rows 2b and 6b exist (Honda Fit, 2026-10-25).** After a three-day outage the tracker flushed its stored
+positions while live ones kept arriving. Traccar computes `totalDistance` in arrival order, so each stored
+position carried the live counter *plus* the distance between the two places (4.7 km) — a sawtooth, once per
+switch of delivery stream. The old rules took each stored position as forward movement (the plausibility bound
+used `|dt|`, so a three-day-old fix looked generously plausible), then took the next live position as a 4.7 km
+"reset", re-based on it, and counted the climb back again. About 200 cycles inflated the accepted counter by
+~1,500 km. Stored positions are now set aside by fix time, and a small dip can no longer re-base the watermark.
+The positions themselves stay in Traccar untouched; the ingest logs a single line per batch with how many were
+set aside and their position-id range, so the distance they cover can be reconstructed later. Replayed in
+`acceptedCounter.incident.test.js` from the real positions (no coordinates kept): the live stream moved 32.2 km,
+the old rules accepted 660 km, the new rules accept 32.2 km.
 
 Notable decisions are written to `mileage_reading_events` (quarantine, spike discarded, level shift/reset
 accepted, rollover, unit correction, long gap) so *raw* and *accepted* are always distinguishable: raw lives in
@@ -324,6 +341,12 @@ WHERE "verifiedOdometerKm" IS NOT NULL AND "verifiedTraccarDistance" / 1000 > "v
 
 - Traccar's `totalDistance` is computed in arrival order. The ingest uses the same order, so the accepted counter agrees with
   it, but a position that arrives very late is only reflected once the 7-day look-back reaches it.
+- A stored position older than the watermark is set aside, not integrated: the **real path covered during an
+  outage** (which the backlog contains) is therefore not yet turned into distance. Reconstruction from the retained
+  positions is possible but not built. Corrupt state already written by the old rules (Honda Fit) is **not repaired
+  by this change** — that needs a deliberate, approved data correction.
+- A rise inside a minor-dip window is counted only above the old high-water mark, so a counter that was genuinely
+  corrected downward by a few km under-counts by at most that many km until it climbs back.
 - Distance across an unobserved gap is **not estimated**. It is reported (`unattributedKm`, gaps) and left out of the day figure.
 - A `provisional` baseline carried onto a new tracker is only as good as the vehicle's last accepted odometer plus the
   (unknown) distance driven during the swap. It has no automatic reconciliation path and stays `estimated`/`provisional`

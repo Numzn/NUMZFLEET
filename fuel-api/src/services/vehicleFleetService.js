@@ -69,7 +69,7 @@ function resolveOdometerForMergedRow({ device, position, anchor, deviceId, track
     const latest = position
       ? readingFromPosition({ id: position.id, fixtime: position.fixtime, attributes: rawAttrs }, remembered?.attribute ?? null)
       : null;
-    acceptedCounter = liveAcceptedCounter(remembered, latest?.rawKm != null && latest?.fixMs != null ? latest : null);
+    acceptedCounter = liveAcceptedCounter(remembered, latest?.rawKm != null && latest?.fixMs != null ? latest : null, { nowMs: Date.now() });
   }
 
   const evidence = buildEvidenceFromBatch({

@@ -160,6 +160,9 @@ test('a replacement tracker whose lifetime counter does not start at zero counts
 test('the interval between the old tracker\'s last report and the new one is recorded as unobserved, not filled in', async () => {
   const w = world();
   const { v, d } = await establishedVehicle(w);
+  // the remembered state was taken before the tracker's last report (a fix older than the watermark would be a
+  // late delivery, which never advances the counter), then the tracker drove on and went silent 3 hours ago
+  await TrackerCounterState.update({ fixTime: new Date(T0.getTime() - 10 * 60 * 60 * 1000) }, { where: { deviceId: d } });
   w.counters[d] = 4400;
   w.counters[`${d}:age`] = 3 * 60 * 60 * 1000; // the old tracker last reported 3 hours ago
   const newDevice = device();

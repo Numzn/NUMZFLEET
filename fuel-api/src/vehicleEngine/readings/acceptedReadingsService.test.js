@@ -6,6 +6,8 @@
  */
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { v4 as uuid } from 'uuid';
 import { Op } from 'sequelize';
 
@@ -400,4 +402,35 @@ test('reconciliation reports a residual when the ledger no longer matches the ac
   const report = await reconcileTracker(f.deviceId);
   assert.equal(report.exact, false);
   near(report.residualKm, -6);
+});
+
+test('INCIDENT (Honda Fit 2026-10-25): a backlog flushed between live positions adds no phantom distance, and the ledger reconciles exactly', async () => {
+  const fixture = JSON.parse(fs.readFileSync(
+    fileURLToPath(new URL('../odometer/__fixtures__/honda-fit-2026-10-25-backlog.json', import.meta.url)), 'utf8',
+  ));
+  const rows = fixture.rows.map(([id, fix, , km]) => ({ id, fix, km }));
+  let max = -Infinity;
+  const live = rows.filter((r) => { const ms = Date.parse(r.fix); if (ms < max) return false; max = ms; return true; });
+  const liveDeltaKm = live.at(-1).km - live[0].km;
+
+  const f = await met({ at: `${rows[0].fix.replace(/\.000Z$/, '')}`.replace(/Z?$/, 'Z'), km: rows[0].km });
+  for (const r of rows.slice(1)) f.t.add(f.deviceId, r.fix, r.km);
+  const result = await ingestTracker({ deviceId: f.deviceId }, f.t.deps('2026-10-25T17:05:00Z'));
+  assert.equal(result.positions, rows.length - 1);
+
+  const state = await stateOf(f.deviceId);
+  // within the counter's reporting precision (readings are rounded to 0.1 km), never by the hundreds of km it used to be
+  assert.ok(Math.abs((state.acceptedKm - state.bootstrapAcceptedKm) - liveDeltaKm) < 0.1, `accepted ${state.acceptedKm - state.bootstrapAcceptedKm} vs live ${liveDeltaKm}`);
+  assert.equal((await events(f.vehicle.id, 'quarantined')).length, 0);
+  assert.equal((await events(f.vehicle.id, 'reset_accepted')).length, 0);
+  assert.equal(await VehicleMileageGap.count({ where: { vehicleId: f.vehicle.id, kind: 'counter_reset' } }), 0);
+
+  const reconciled = await reconcileTracker(f.deviceId);
+  assert.equal(reconciled.exact, true, JSON.stringify(reconciled));
+  assert.ok(Math.abs(reconciled.ledgerKm - liveDeltaKm) < 0.1, `ledger ${reconciled.ledgerKm} vs live ${liveDeltaKm}`);
+
+  // running it again (duplicate delivery) changes nothing
+  const again = await ingestTracker({ deviceId: f.deviceId }, f.t.deps('2026-10-25T17:10:00Z'));
+  assert.equal(again.positions, 0);
+  near((await stateOf(f.deviceId)).acceptedKm, state.acceptedKm);
 });

@@ -57,7 +57,7 @@ export function resolveAcceptedOdometer({ anchor, assignment, counter, trackerSt
     ? trackerState : null;
   const latest = readingFromTelemetry(counter, remembered?.attribute ?? null);
   const acceptedCounter = assignment
-    ? liveAcceptedCounter(remembered, latest?.rawKm != null && latest?.fixMs != null ? latest : null)
+    ? liveAcceptedCounter(remembered, latest?.rawKm != null && latest?.fixMs != null ? latest : null, { nowMs: Date.now() })
     : null;
 
   const evidence = buildEvidenceFromBatch({

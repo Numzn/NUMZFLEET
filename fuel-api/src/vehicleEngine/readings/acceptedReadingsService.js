@@ -105,8 +105,12 @@ export async function getTrackerStates(deviceIds) {
   return new Map(rows.map((r) => [Number(r.deviceId), r]));
 }
 
-/** Fold positions through the pure rules, tagging each decision with the reading that caused it. */
-function foldPositions(row, positions) {
+/**
+ * Fold positions through the pure rules, tagging each decision with the reading that caused it.
+ * Positions are only ever READ: a stored position delivered late is set aside by the rules (`late_deferred`), not
+ * deleted or altered, so the raw path stays in Traccar for a later reconstruction of the distance it covers.
+ */
+function foldPositions(row, positions, nowMs) {
   let state = stateFromRow(row);
   let cursor = Number(row.positionCursor);
   const events = [];
@@ -115,7 +119,7 @@ function foldPositions(row, positions) {
     cursor = Math.max(cursor, Number(position.id));
     const reading = readingFromPosition(position, row.attribute);
     const before = state.acceptedKm;
-    const result = acceptCounterReading(state, reading);
+    const result = acceptCounterReading(state, reading, { nowMs });
     state = result.state;
     for (const event of result.events) {
       events.push({ ...event, positionId: reading.positionId, fixMs: event.fixMs ?? reading.fixMs, acceptedBefore: before });
@@ -267,8 +271,17 @@ async function recordEvents({ events, row, assignmentId, transaction }) {
 
 async function applyBatch({ row, assignment, positions, deps }) {
   const device = Number(row.deviceId);
-  const folded = foldPositions(row, positions);
   const now = deps.now();
+  const folded = foldPositions(row, positions, now.getTime());
+  const deferred = folded.events.filter((e) => e.type === 'late_deferred');
+  if (deferred.length) {
+    // not a row per position (a backlog can be thousands): one line saying what was set aside, and where to look
+    const ids = deferred.map((e) => e.positionId).filter((id) => id != null);
+    console.info('[acceptedReadings] late positions set aside', {
+      deviceId: device, count: deferred.length, firstPositionId: Math.min(...ids), lastPositionId: Math.max(...ids),
+      maxLagHours: Number((Math.max(...deferred.map((e) => e.lagMs)) / HOUR_MS).toFixed(1)),
+    });
+  }
 
   return sequelize.transaction(async (transaction) => {
     await lockIngest(device, transaction);

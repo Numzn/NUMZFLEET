@@ -122,7 +122,7 @@ export async function collectEvidence({ merged, deviceId }, deps = defaultDeps) 
     const latest = live
       ? readingFromPosition({ id: live.positionId, fixtime: live.positionFixTime, attributes: live.positionAttributes }, state?.attribute ?? null)
       : null;
-    const counter = liveAcceptedCounter(state, latest?.rawKm != null && latest?.fixMs != null ? latest : null);
+    const counter = liveAcceptedCounter(state, latest?.rawKm != null && latest?.fixMs != null ? latest : null, { nowMs: Date.now() });
     acceptance = { source: counter.source, quarantined: counter.quarantined, pendingKind: counter.pendingKind, acceptedAtMs: counter.acceptedAtMs ?? null };
     if (counter.source === 'accepted') {
       telemetryKm = counter.acceptedKm;

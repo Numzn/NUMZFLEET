@@ -69,7 +69,7 @@ export function stateFromRow(row) {
  * @param {{ rawKm:number, fixMs:number, positionId?:number }|null} latest
  * @returns {{ acceptedKm:number|null, source:'accepted'|'raw', quarantined:boolean, pendingKind:string|null, acceptedAtMs:number|null }}
  */
-export function liveAcceptedCounter(row, latest) {
+export function liveAcceptedCounter(row, latest, context = {}) {
   if (!row) {
     return {
       acceptedKm: latest?.rawKm ?? null, source: 'raw', quarantined: false, pendingKind: null, acceptedAtMs: latest?.fixMs ?? null,
@@ -91,7 +91,7 @@ export function liveAcceptedCounter(row, latest) {
   if (latest.positionId != null && row.positionCursor != null && Number(latest.positionId) <= Number(row.positionCursor)) {
     return held(state); // already part of the remembered state
   }
-  return held(acceptCounterReading(state, latest).state);
+  return held(acceptCounterReading(state, latest, context).state);
 }
 
 function parseAttributes(raw) {

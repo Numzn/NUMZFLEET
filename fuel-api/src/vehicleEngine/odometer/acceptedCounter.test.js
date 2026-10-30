@@ -163,11 +163,14 @@ test('a reading x1000 out of scale is corrected and flagged when the corrected v
   assert.deepEqual(kinds(r), ['unit_corrected']);
 });
 
-test('a late position (older fix time, newer arrival) is applied in arrival order, with a normalised interval', () => {
-  const r = run(fresh(1000, 20), [at(1004, 10)]); // fix time earlier than the watermark's, but a higher counter
-  assert.equal(r.state.acceptedKm, 1004);
-  assert.equal(r.increments[0].km, 4);
-  assert.ok(r.increments[0].fromMs <= r.increments[0].toMs, 'fromMs <= toMs always');
+test('a late position (older fix time than the watermark) never advances the accepted counter', () => {
+  // its counter belongs to an earlier moment of a different delivery stream: it cannot be compared with the live counter
+  const r = run(fresh(1000, 20), [at(1004, 10)]);
+  assert.equal(r.state.acceptedKm, 1000);
+  assert.equal(r.state.rawKm, 1000, 'the live watermark is untouched');
+  assert.equal(r.state.fixMs, T0 + 20 * MIN);
+  assert.deepEqual(r.increments, []);
+  assert.deepEqual(kinds(r), ['late_deferred']);
 });
 
 test('a flapping counter never gets accepted', () => {
@@ -229,4 +232,121 @@ test('the rules are deterministic and do not mutate their input', () => {
   const b = acceptCounterReading(s, at(1003, 3));
   assert.deepEqual(a, b);
   assert.equal(JSON.stringify(s), frozen);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Backlog delivery (Honda Fit, 2026-10-25): a tracker that was offline flushes stored positions while live ones
+// keep arriving. Traccar computes totalDistance in arrival order, so a stored position carries the live counter
+// plus the distance between the two places -- a phantom step every time the delivery switches stream.
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Live positions of a drive plus stored positions from an earlier day that arrive interleaved with them. */
+function interleavedBacklog({ liveCount = 30, phantomKm = 4.7 } = {}) {
+  const readings = [];
+  let live = 1000;
+  for (let i = 0; i < liveCount; i += 1) {
+    live += 0.01;
+    readings.push(at(live, 600 + i / 6, { positionId: 1000 + i * 2 }));
+    // a stored position from minutes before the outage, carrying the live total plus the phantom step
+    readings.push(at(live + phantomKm, -300 + i / 6, { positionId: 1001 + i * 2 }));
+  }
+  return { readings, liveKm: live };
+}
+
+test('BACKLOG: interleaved stored positions add no distance -- the accepted counter follows the live stream only', () => {
+  const { readings, liveKm } = interleavedBacklog();
+  const r = run(fresh(1000, 590), readings);
+  assert.ok(Math.abs(r.state.acceptedKm - liveKm) < 1e-6, `accepted ${r.state.acceptedKm} should equal live ${liveKm}`);
+  assert.ok(!kinds(r).includes('quarantined'), 'a late reading must not even be suspected as a reset');
+  assert.ok(!kinds(r).includes('reset_accepted'));
+  assert.equal(kinds(r).filter((k) => k === 'late_deferred').length, 30);
+});
+
+test('BACKLOG: the old behaviour (phantom steps counted as distance) cannot come back for any phantom size or order', () => {
+  for (const phantomKm of [0.3, 4.7, 9.1, 40, 400]) {
+    const { readings, liveKm } = interleavedBacklog({ phantomKm, liveCount: 40 });
+    const r = run(fresh(1000, 590), readings);
+    assert.ok(Math.abs(r.state.acceptedKm - liveKm) < 1e-6, `phantom ${phantomKm}`);
+    assert.ok(Math.abs(sumKm(r) - (liveKm - 1000)) < 1e-6);
+  }
+});
+
+test('DUPLICATES: redelivering the same messages, live or stored, changes nothing', () => {
+  const { readings, liveKm } = interleavedBacklog();
+  const once = run(fresh(1000, 590), readings);
+  const twice = run(once.state, readings);
+  assert.equal(twice.state.acceptedKm, once.state.acceptedKm);
+  assert.deepEqual(twice.increments, []);
+  assert.ok(Math.abs(twice.state.acceptedKm - liveKm) < 1e-6);
+});
+
+test('RECONNECTION: the first live reading after an outage is counted once as a span, and the stored backlog adds nothing', () => {
+  const offlineFrom = 0;
+  const back = 3 * 24 * 60; // three days later, in minutes
+  const r = run(fresh(1750.5, offlineFrom), [
+    at(1755.2, back, { positionId: 10 }), // first live fix: moved 4.7 km since the last position before the outage
+    at(1760.0, 5, { positionId: 11 }), // stored fix from day 0 arriving now: phantom
+    at(1755.3, back + 0.1, { positionId: 12 }),
+    at(1760.1, 10, { positionId: 13 }),
+    at(1755.4, back + 0.2, { positionId: 14 }),
+  ]);
+  assert.ok(Math.abs(r.state.acceptedKm - 1755.4) < 1e-6);
+  const span = r.increments.filter((i) => i.kind === 'span');
+  assert.equal(span.length, 1);
+  assert.ok(Math.abs(span[0].km - 4.7) < 1e-6);
+});
+
+test('GENUINE RESET: a counter that really drops to near zero is still accepted after confirmation, and mileage continues', () => {
+  const r = run(fresh(80000, 0), [at(0, 1), at(0.3, 2), at(0.9, 3), at(1.6, 4)]);
+  assert.ok(kinds(r).includes('reset_accepted'));
+  assert.equal(r.state.pending, null);
+  assert.ok(r.state.acceptedKm > 80000, 'mileage continues upward from where it was');
+  assert.ok(Math.abs(r.state.acceptedKm - (80000 + 1.6 - 0)) < 1.1, 'only the km driven after the new level was taken count');
+});
+
+test('GENUINE RESET: a replaced tracker whose counter restarts at a lower non-zero value is accepted too', () => {
+  const r = run(fresh(52000, 0), [at(31000, 1), at(31000.4, 2), at(31001.1, 3)]);
+  assert.ok(kinds(r).includes('reset_accepted'));
+  assert.ok(r.state.acceptedKm >= 52000 && r.state.acceptedKm < 52003);
+});
+
+test('MINOR DIP: a small downward step is out-of-order disorder, not a reset -- the high-water mark stands and nothing is counted', () => {
+  const r = run(fresh(1755, 0), [at(1750.3, 1), at(1750.4, 2), at(1750.5, 3), at(1750.6, 4)]);
+  assert.equal(r.state.acceptedKm, 1755);
+  assert.deepEqual(r.increments, []);
+  assert.ok(!kinds(r).includes('quarantined'));
+  assert.ok(!kinds(r).includes('reset_accepted'));
+  assert.ok(kinds(r).every((k) => k === 'dip_held'));
+});
+
+test('MINOR DIP: once the counter climbs back past the old high-water mark, only the NEW distance is counted', () => {
+  const r = run(fresh(1755, 0), [at(1750, 1), at(1754, 2), at(1757, 3)]);
+  assert.ok(Math.abs(r.state.acceptedKm - 1757) < 1e-6);
+  assert.ok(Math.abs(sumKm(r) - 2) < 1e-6);
+});
+
+test('CONSERVATION: two delivery levels alternating in fix order can never add more than the net rise of the counter', () => {
+  const readings = [];
+  for (let i = 0; i < 60; i += 1) readings.push(at(i % 2 ? 1004.7 : 1000, i * 10, { positionId: 5000 + i })); // sawtooth, fixes ascending
+  const r = run(fresh(1000, -1), readings);
+  assert.ok(r.state.acceptedKm <= 1004.7 + 1e-6, `accepted ${r.state.acceptedKm}`);
+  assert.ok(sumKm(r) <= 4.7 + 1e-6);
+});
+
+test('FUTURE FIX: a position stamped in the future is held out and cannot freeze every later reading as "late"', () => {
+  const now = T0 + 60 * MIN;
+  const s = fresh(1000, 0);
+  const bad = acceptCounterReading(s, at(1001, 59 + 5 * 365 * 24 * 60, { positionId: 1 }), { nowMs: now });
+  assert.equal(bad.state.fixMs, s.fixMs, 'the watermark time does not jump into the future');
+  assert.deepEqual(bad.events.map((e) => e.type), ['ignored']);
+  const next = acceptCounterReading(bad.state, at(1002, 30, { positionId: 2 }), { nowMs: now });
+  assert.equal(next.state.acceptedKm, 1002);
+});
+
+test('FUTURE FIX: a state whose watermark time was already pushed into the future recovers once readings resume', () => {
+  const now = T0 + 60 * MIN;
+  const poisoned = { ...fresh(1000, 0), fixMs: now + 400 * 24 * HOUR };
+  const r = acceptCounterReading(poisoned, at(1001, 30, { positionId: 2 }), { nowMs: now });
+  assert.equal(r.state.acceptedKm, 1001);
+  assert.ok(r.state.fixMs <= now + 10 * MIN);
 });
