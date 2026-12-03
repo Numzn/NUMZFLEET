@@ -1,0 +1,15 @@
+[Unit]
+Description=NUMZFLEET production: deploy the newest CI-built release (pull-based; see bin/auto-deploy)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=numz14
+Group=numz14
+SupplementaryGroups=docker
+ExecStart=/srv/projects/numzfleet-prod/bin/auto-deploy
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+TimeoutStartSec=45min

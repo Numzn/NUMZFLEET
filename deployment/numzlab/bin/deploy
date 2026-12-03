@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# NUMZFLEET PRODUCTION on NumzLab: manual, checked release tool (replaces the VPS `numzfleet-deploy` wrapper that GitHub Actions used).
+#   bin/deploy check    <40-hex-sha>  read-only rehearsal: images exist in the registry, compose file unchanged, migration list readable, health now
+#   bin/deploy rehearse <40-hex-sha>  everything in `check`, plus the SQL migrations run against a THROWAWAY copy of the newest production dump (no network, removed afterwards)
+#   bin/deploy deploy <40-hex-sha>    baseline dump -> pull images -> SQL migrations -> recreate app services -> verify -> auto-rollback on failure
+# Images are the registry images numz14/numzfleet-{backend,frontend,erb}:<sha> built by CI (this tool never builds). Databases and Traccar are
+# never recreated by a release. A change to docker-compose.prod.yml between releases STOPS the deploy: review it by hand first.
+# Exit: 0 ok | 1 failed (rolled back and verified) | 2 rollback could not be verified (MANUAL attention) | 3 production not healthy before the
+#       release (nothing changed; retry later) | 64 usage or another deploy running
+set -Eeuo pipefail
+umask 077
+P=/srv/projects/numzfleet-prod; APP=/srv/projects/numzfleet; ENVF=$P/deployment/.env; C=$P/bin/compose
+MODE="${1:-}"; SHA="${2:-}"
+[[ "$MODE" == check || "$MODE" == rehearse || "$MODE" == deploy ]] && [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "usage: $0 check|rehearse|deploy <40-hex-sha>" >&2; exit 64; }
+LOCK=/run/lock/numzfleet-prod-deploy.lock; [[ -w /run/lock ]] || LOCK=/tmp/numzfleet-prod-deploy.lock   # NOT "exec ... 2>/dev/null": that would silence stderr for the whole script
+exec 9>"$LOCK"
+flock -n 9 || { echo "another deploy is running" >&2; exit 64; }
+say() { printf '== %s\n' "$*"; }; bad() { printf 'FAIL: %s\n' "$*" >&2; }
+# ERB hotfix pin: while local/compose.override.yml pins the ERB services to a locally built image (numzfleet-erb-hotfix:*), a release must NOT pull or
+# recreate them (there is no such image in the registry). Remove the pin from the override once a registry release contains the fix.
+ERB_PINNED=0; grep -q 'numzfleet-erb-hotfix' "$P/local/compose.override.yml" && ERB_PINNED=1
+if [[ "$ERB_PINNED" == 1 ]]; then APPS="backend frontend"; else APPS="erb-worker erb-api backend frontend"; fi
+OLD="$(grep -E '^IMAGE_TAG=' "$ENVF" | cut -d= -f2)"
+git -C "$APP" cat-file -e "$SHA^{commit}" 2>/dev/null || { bad "commit $SHA is not in $APP (git fetch first)"; exit 1; }
+STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
+git -C "$APP" archive "$SHA" deployment/compose/docker-compose.prod.yml fuel-api/migrations | tar -x -C "$STAGE"
+say "release $SHA (running: $OLD)"
+[[ "$SHA" == "$OLD" ]] && { say "already running this tag; nothing to do"; exit 0; }
+if ! diff -q "$STAGE/deployment/compose/docker-compose.prod.yml" "$P/deployment/compose/docker-compose.prod.yml" >/dev/null; then
+  bad "docker-compose.prod.yml differs from the one in use: review the diff, copy it deliberately, then re-run"
+  diff "$P/deployment/compose/docker-compose.prod.yml" "$STAGE/deployment/compose/docker-compose.prod.yml" | head -30 >&2 || true; exit 1; fi
+[[ "$ERB_PINNED" == 1 ]] && echo "NOTE: ERB services are pinned to the local hotfix image and will NOT be updated by this release"
+for img in backend frontend $([[ "$ERB_PINNED" == 1 ]] || echo erb); do
+  docker manifest inspect "numz14/numzfleet-$img:$SHA" >/dev/null 2>&1 || { bad "image numz14/numzfleet-$img:$SHA not found in the registry (did CI finish?)"; exit 1; }
+done; say "images exist in the registry"
+[[ -s "$STAGE/fuel-api/migrations/MIGRATION_ORDER" ]] && say "migration list: $(grep -cvE '^\s*(#|$)' "$STAGE/fuel-api/migrations/MIGRATION_ORDER") entries" || { bad "no MIGRATION_ORDER"; exit 1; }
+health() { for i in $(seq 1 40); do
+    [[ "$(docker inspect -f '{{.State.Health.Status}}' numzfleet-prod-fuel-api 2>/dev/null)" == healthy && "$(docker inspect -f '{{.State.Health.Status}}' numzfleet-prod-frontend 2>/dev/null)" == healthy ]] && \
+      curl -fsS -o /dev/null -m 5 http://127.0.0.1:3000/health && curl -fsS -o /dev/null -m 5 http://127.0.0.1:3002/health && return 0; sleep 3; done; return 1; }
+health && say "production healthy now" || { bad "production is NOT healthy before the release; fix that first"; exit 3; }
+# The two legacy baselines cannot apply to this (sync-built) schema; db-bootstrap.sh skips them the same way. Any other failure stops the release.
+LEGACY_BASELINES="20260503_create_operation_sessions_tables.sql 20260427_daily_intelligent_refueling.sql"
+run_migrations() { # container
+  local c="$1" n=0 skipped=0 f
+  while read -r f; do case "$f" in ''|\#*) continue;; esac
+    if docker exec -i "$c" psql -q -X -v ON_ERROR_STOP=1 -U numztrak -d numztrak_fuel < "$STAGE/fuel-api/migrations/$f" >/dev/null 2>"$STAGE/mig.err"; then n=$((n+1))
+    elif [[ " $LEGACY_BASELINES " == *" $f "* ]]; then skipped=$((skipped+1)); say "skipped legacy baseline: $f"
+    else bad "MIGRATION FAILED: $f: $(grep -m1 ERROR "$STAGE/mig.err" | cut -c1-160)"; return 1; fi
+  done < "$STAGE/fuel-api/migrations/MIGRATION_ORDER"
+  say "applied $n migrations, skipped $skipped legacy baselines"
+}
+if [[ "$MODE" == rehearse ]]; then
+  DUMP="$(sudo -n sh -c 'ls -1t /srv/backups/databases/fleetprod/postgres/daily/*.dump 2>/dev/null | head -1')"; [[ -n "$DUMP" ]] || { bad "no production dump found to rehearse on"; exit 1; }
+  RN="deploy-rehearsal-$$"; RPW="$(openssl rand -hex 12)"
+  cleanup_r() { docker rm -f "$RN" >/dev/null 2>&1 || true; }; trap cleanup_r EXIT
+  say "throwaway database from $(basename "$DUMP") (no network)"
+  docker run -d --rm --name "$RN" --network none -e POSTGRES_USER=numztrak -e POSTGRES_PASSWORD="$RPW" -e POSTGRES_DB=numztrak_fuel postgres:15-alpine >/dev/null
+  for i in $(seq 1 40); do docker exec "$RN" psql -U numztrak -d numztrak_fuel -Atc 'select 1' >/dev/null 2>&1 && break; sleep 2; done; sleep 3
+  sudo -n cat "$DUMP" | docker exec -i "$RN" pg_restore -U numztrak -d numztrak_fuel --no-owner --exit-on-error
+  cols() { docker exec "$RN" psql -U numztrak -d numztrak_fuel -Atc "select count(*) from information_schema.columns where table_schema='public'"; }
+  b="$(cols)"; run_migrations "$RN" || { bad "REHEARSAL FAILED: do not deploy this release"; exit 1; }
+  say "REHEARSAL OK: columns before/after $b/$(cols); nothing on production was touched"; exit 0
+fi
+[[ "$MODE" == check ]] && { say "CHECK OK (nothing changed)"; exit 0; }
+
+BASE=/srv/backups/manual/numzfleet-prod-deploys; mkdir -p "$BASE"; TS="$(date -u +%Y%m%dT%H%M%SZ)"
+say "baseline: Postgres dump + env copy -> $BASE/$TS"; mkdir -p "$BASE/$TS"
+docker exec numzfleet-prod-db pg_dump -U numztrak -d numztrak_fuel -Fc > "$BASE/$TS/postgres.dump"; [[ -s "$BASE/$TS/postgres.dump" ]]
+cp -p "$ENVF" "$BASE/$TS/deployment.env"
+setTag() { sed -i -E "s/^IMAGE_TAG=.*/IMAGE_TAG=$1/" "$ENVF"; }
+rollback() { bad "rolling back to $OLD"; setTag "$OLD"; "$C" up -d --no-deps --wait --wait-timeout 300 $APPS >/dev/null 2>&1 || true
+  if health; then bad "rolled back to $OLD and verified healthy (database migrations are NOT undone: they are idempotent/additive by policy)"; exit 1; else bad "ROLLBACK COULD NOT BE VERIFIED: manual attention"; exit 2; fi; }
+trap 'rollback' ERR
+setTag "$SHA"
+say "pull images"; "$C" pull --quiet $APPS
+say "SQL migrations (file by file, stop on error)"
+run_migrations numzfleet-prod-db
+say "recreate app services (databases and Traccar untouched)"; "$C" up -d --no-deps --wait --wait-timeout 600 $APPS
+health
+trap - ERR
+say "DEPLOYED $SHA (previous $OLD). Baseline: $BASE/$TS"

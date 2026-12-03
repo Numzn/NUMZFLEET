@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# NUMZFLEET production on NumzLab: PULL-BASED release watcher (replaces "GitHub Actions -> SSH -> VPS wrapper").
+#
+# NumzLab sits behind NAT and its SSH must never be exposed, so GitHub cannot push a release to it. Instead this script
+# (run every 5 minutes by numzfleet-prod-autodeploy.timer) asks GitHub what is new and deploys it itself:
+#   1. fetch origin/main of /srv/projects/numzfleet (read-only for the working tree)
+#   2. take the NEWEST commit after the running one whose three images exist in the registry (= CI tests passed and images
+#      were built; a commit without images, e.g. docs only or a failed build, is never deployed)
+#   3. `bin/deploy rehearse <sha>` (migrations on a throwaway copy of the newest production dump), then `bin/deploy deploy <sha>`
+#      (baseline dump, migrations, recreate app services, health gate, automatic rollback)
+# A commit that fails is remembered in state/failed and NOT retried; the next new commit is tried normally.
+#
+#   bin/auto-deploy            one pass (what the timer runs)
+#   bin/auto-deploy --dry      say what it would do, change nothing
+#   bin/auto-deploy --status   show the last result
+# Pause automatic deploys:  touch /srv/projects/numzfleet-prod/DEPLOY_PAUSED   (remove the file to resume)
+# Blocked window (UTC) around the nightly backups and the off-site upload: DEPLOY_BLOCK (default 02:15-04:05).
+set -uo pipefail
+umask 077
+P=/srv/projects/numzfleet-prod; APP=/srv/projects/numzfleet; ENVF="${AUTO_DEPLOY_ENVF:-$P/deployment/.env}"   # AUTO_DEPLOY_ENVF / AUTO_DEPLOY_STATE: for tests only
+STATE="${AUTO_DEPLOY_STATE:-$P/state}"; LOG=$STATE/auto-deploy.log; STATUS=$STATE/last-check.json; FAILED=$STATE/failed
+MODE="${1:-run}"
+mkdir -p "$STATE"; chmod 700 "$STATE"; touch "$FAILED"
+if [[ "$MODE" == --status ]]; then cat "$STATUS" 2>/dev/null || echo "no check yet"; tail -n 12 "$LOG" 2>/dev/null; exit 0; fi
+exec 8>"$STATE/auto-deploy.lock"; flock -n 8 || exit 0
+[[ -f "$LOG" && "$(stat -c %s "$LOG")" -gt 1048576 ]] && mv -f "$LOG" "$LOG.1"
+log() { printf '%s %s\n' "$(date -u +%FT%TZ)" "$*" >> "$LOG"; [[ "$MODE" == --dry ]] && printf '%s\n' "$*"; return 0; }
+LAST_NOTE="$STATE/last-note"
+note_once() { # log a waiting/idle reason only when it changes
+  [[ "$(cat "$LAST_NOTE" 2>/dev/null)" == "$1" ]] || { log "$1"; printf '%s' "$1" > "$LAST_NOTE"; }; }
+write_status() { python3 - "$STATUS" "$1" "$2" "$3" <<'PY'
+import json, sys, time
+p, action, running, candidate = sys.argv[1:5]
+json.dump({"checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "action": action, "running": running, "candidate": candidate or None}, open(p, "w"))
+PY
+}
+notify() { # title message priority(1-5) tags  -> ntfy via the dashboard's alert topic; never fails the script
+  sudo -n bash -c 'set -a; . /etc/numzlab-dashboard/alerting.env 2>/dev/null; set +a; [ -n "${NTFY_TOPIC:-}" ] || exit 0; curl -fsS -m 15 -H "Title: $1" -H "Priority: $3" -H "Tags: $4" -d "$2" "https://ntfy.sh/${NTFY_TOPIC}" >/dev/null' _ "$1" "$2" "${3:-3}" "${4:-package}" >/dev/null 2>&1 || true; }
+
+RUNNING="$(grep -E '^IMAGE_TAG=' "$ENVF" | cut -d= -f2)"
+if [[ -e "$P/DEPLOY_PAUSED" ]]; then note_once "paused (remove $P/DEPLOY_PAUSED to resume)"; write_status paused "$RUNNING" ""; exit 0; fi
+
+# blocked window (UTC) around backups
+BLOCK="${DEPLOY_BLOCK:-02:15-04:05}"; NOWM=$((10#$(date -u +%H) * 60 + 10#$(date -u +%M)))
+S=$((10#${BLOCK:0:2} * 60 + 10#${BLOCK:3:2})); E=$((10#${BLOCK:6:2} * 60 + 10#${BLOCK:9:2}))
+if (( NOWM >= S && NOWM < E )); then note_once "inside the blocked window $BLOCK UTC (backups); no deploy now"; write_status blocked "$RUNNING" ""; exit 0; fi
+
+if ! timeout 90 git -C "$APP" fetch --quiet origin main 2>>"$LOG"; then note_once "git fetch failed (GitHub unreachable?); will retry"; write_status fetch_failed "$RUNNING" ""; exit 0; fi
+git -C "$APP" cat-file -e "$RUNNING^{commit}" 2>/dev/null || { note_once "running tag $RUNNING is not in the repository; manual attention"; write_status unknown_running "$RUNNING" ""; exit 0; }
+
+CAND=""
+for sha in $(git -C "$APP" rev-list --first-parent "$RUNNING..origin/main"); do
+  all=1; for img in backend frontend erb; do docker manifest inspect "numz14/numzfleet-$img:$sha" >/dev/null 2>&1 || { all=0; break; }; done
+  if [[ "$all" == 1 ]]; then CAND="$sha"; break; fi
+done
+if [[ -z "$CAND" ]]; then
+  if [[ -n "$(git -C "$APP" rev-list --first-parent "$RUNNING..origin/main" | head -1)" ]]; then note_once "newer commits exist on main but none has all three images yet (CI running or failed, or no deployable change)"
+  else note_once "up to date at ${RUNNING:0:12}"; fi
+  write_status idle "$RUNNING" ""; exit 0
+fi
+if grep -qx "$CAND" "$FAILED"; then note_once "newest release ${CAND:0:12} failed before and is not retried; waiting for a newer commit"; write_status failed_before "$RUNNING" "$CAND"; exit 0; fi
+
+: > "$LAST_NOTE"
+if [[ "$MODE" == --dry ]]; then log "WOULD deploy ${CAND:0:12} (running ${RUNNING:0:12}): rehearse, then deploy"; write_status dry "$RUNNING" "$CAND"; exit 0; fi
+
+log "release candidate ${CAND:0:12} (running ${RUNNING:0:12}); rehearsing"
+write_status rehearsing "$RUNNING" "$CAND"
+OUT="$("$P/bin/deploy" rehearse "$CAND" 2>&1)"; RC=$?
+printf '%s\n' "$OUT" | tail -n 8 | sed 's/^/    /' >> "$LOG"
+if [[ $RC -eq 64 || $RC -eq 3 ]]; then log "not now (rc=$RC): another deploy is running or production is not healthy; will retry"; write_status deferred "$RUNNING" "$CAND"; [[ $RC -eq 3 ]] && notify "NUMZFLEET deploy waiting" "Release ${CAND:0:12} is ready but production is not healthy; not deploying." 4 warning; exit 0; fi
+if [[ $RC -ne 0 ]]; then
+  echo "$CAND" >> "$FAILED"; log "REHEARSAL FAILED (rc=$RC) for ${CAND:0:12}: not deployed"; write_status rehearsal_failed "$RUNNING" "$CAND"
+  notify "NUMZFLEET release REFUSED" "Release ${CAND:0:12} failed its rehearsal and was not deployed: $(printf '%s' "$OUT" | grep -E 'FAIL|FAILED' | head -2 | tr '\n' ' ' | cut -c1-200)" 4 x; exit 0
+fi
+
+log "rehearsal ok; deploying ${CAND:0:12}"
+write_status deploying "$RUNNING" "$CAND"
+OUT="$("$P/bin/deploy" deploy "$CAND" 2>&1)"; RC=$?
+printf '%s\n' "$OUT" | tail -n 8 | sed 's/^/    /' >> "$LOG"
+case $RC in
+  0)  log "DEPLOYED ${CAND:0:12}"; write_status deployed "$CAND" ""; notify "NUMZFLEET deployed" "Production now runs ${CAND:0:12} (was ${RUNNING:0:12})." 3 white_check_mark ;;
+  64) log "another deploy was running; will retry"; write_status deferred "$RUNNING" "$CAND" ;;
+  2)  echo "$CAND" >> "$FAILED"; log "ROLLBACK COULD NOT BE VERIFIED for ${CAND:0:12}: MANUAL ATTENTION"; write_status manual_attention "$RUNNING" "$CAND"; notify "NUMZFLEET needs you NOW" "Deploy of ${CAND:0:12} failed and the rollback could not be verified. Check production." 5 rotating_light ;;
+  *)  echo "$CAND" >> "$FAILED"; log "DEPLOY FAILED (rc=$RC) for ${CAND:0:12}; rolled back"; write_status deploy_failed "$RUNNING" "$CAND"; notify "NUMZFLEET deploy failed" "Release ${CAND:0:12} failed and was rolled back to ${RUNNING:0:12}." 4 warning ;;
+esac
+exit 0

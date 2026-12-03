@@ -1,10 +1,15 @@
-name: Production deploy
+name: Build release images
 
-# push to main (or a manual dispatch) -> tests -> SHA-tagged images on Docker Hub -> NUMZ-PRODUCTION (RocketVPS)
-# deploys them through the forced-command wrapper `numzfleet-deploy`, which is installed on the server from a
-# reviewed commit. This is the only deploy path. CI holds a restricted key that can ONLY run
-# `deploy <sha>` / `check <sha>`, and sends a DATA-ONLY payload (migrations + compose file): no script that
-# runs on the server comes from CI.
+# push to main (or a manual dispatch) -> tests -> SHA-tagged images on Docker Hub. THIS WORKFLOW DOES NOT DEPLOY.
+#
+# Production runs on NumzLab, which sits behind NAT with no inbound access (and must stay that way), so a CI job
+# cannot push a release to it. Instead NumzLab PULLS: a timer there (numzfleet-prod-autodeploy.timer, every 5 minutes;
+# script bin/auto-deploy in /srv/projects/numzfleet-prod) takes the newest commit on main whose three images exist,
+# rehearses its SQL migrations on a throwaway copy of the production database, deploys it with health gating and
+# automatic rollback, and sends an ntfy alert. A commit that fails the tests below never gets images, so it is never
+# deployed. Manual release / pause: see deployment/REGISTRY_DEPLOY.md ("Release on NumzLab").
+#
+# (Until 2026-12-03 a deploy-production job here SSHed to the old VPS wrapper; that host and wrapper no longer exist.)
 
 on:
   push:
@@ -18,14 +23,9 @@ on:
   workflow_dispatch:
     inputs:
       git_sha:
-        description: "Full 40-hex SHA to deploy (break-glass). Defaults to the current ref."
+        description: "Full 40-hex SHA to (re)build images for. Defaults to the current ref. Deployment is done by NumzLab, not by this workflow."
         required: false
         type: string
-      dry_run:
-        description: "Run the read-only `check` on the server instead of deploying."
-        required: false
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -199,60 +199,19 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  deploy-production:
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    environment: production
-    timeout-minutes: 30
-    concurrency:
-      group: production-deploy
-      cancel-in-progress: false
-    env:
-      TARGET_SHA: ${{ needs.build-and-push.outputs.sha }}
-      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.build-and-push.outputs.sha }}
-
       - name: Verify image manifests exist
         run: |
           chmod +x deployment/verify/verify-docker-manifests.sh
-          deployment/verify/verify-docker-manifests.sh "$TARGET_SHA" "${{ secrets.DOCKERHUB_USERNAME }}"
+          deployment/verify/verify-docker-manifests.sh "${{ needs.quality-checks.outputs.sha }}" "${{ secrets.DOCKERHUB_USERNAME }}"
 
-      - name: Set up SSH (restricted deploy key, pinned host key)
-        env:
-          DEPLOY_KEY: ${{ secrets.ROCKETVPS_DEPLOY_KEY }}
-          KNOWN_HOSTS: ${{ secrets.ROCKETVPS_SSH_KNOWN_HOSTS }}
+      - name: Release summary
         run: |
-          set -euo pipefail
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_deploy
-          chmod 600 ~/.ssh/id_deploy
-          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts_vps
-          chmod 644 ~/.ssh/known_hosts_vps
-
-      - name: Deploy on NUMZ-PRODUCTION (or read-only check when dry_run)
-        env:
-          SSH_HOST: ${{ vars.ROCKETVPS_SSH_HOST }}
-          SSH_USER: ${{ vars.ROCKETVPS_SSH_USER }}
-        run: |
-          set -euo pipefail
-          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "refusing: target SHA is not 40 lowercase hex" >&2; exit 1; }
-          VERB=deploy
-          if [[ "$DRY_RUN" == "true" ]]; then VERB=check; fi
-          echo "target ${TARGET_SHA} verb ${VERB}"
-          # Data-only payload: migrations + compose file. The server validates it against an allow-list.
-          git archive --format=tar "$TARGET_SHA" fuel-api/migrations deployment/compose/docker-compose.prod.yml \
-            | ssh -i ~/.ssh/id_deploy \
-                -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
-                -o UserKnownHostsFile="$HOME/.ssh/known_hosts_vps" \
-                -o ConnectTimeout=20 -o ServerAliveInterval=30 \
-                "$SSH_USER@$SSH_HOST" "$VERB $TARGET_SHA"
-
-      - name: Verify production health
-        if: env.DRY_RUN != 'true'
-        run: |
-          curl -fsS --max-time 30 "https://numz.site/health"
-          curl -fsS --max-time 30 "https://numz.site/api/health"
+          {
+            echo "### Release images ready"
+            echo ""
+            echo "Commit \`${{ needs.quality-checks.outputs.sha }}\` has its three images on Docker Hub."
+            echo ""
+            echo "**Deployment is done by NumzLab, not by this workflow:** its release watcher picks this commit up within about 5 minutes,"
+            echo "rehearses the migrations, deploys with health checks and rolls back by itself on failure, and sends an ntfy alert."
+            echo "Manual control on NumzLab: \`bin/auto-deploy --status\`, \`touch DEPLOY_PAUSED\` to pause, \`bin/deploy check|rehearse|deploy <sha>\`."
+          } >> "$GITHUB_STEP_SUMMARY"

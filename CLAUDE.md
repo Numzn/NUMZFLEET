@@ -44,10 +44,14 @@ cd /srv/projects/numzfleet
 ```
 
 - NumzLab is the development environment (hot reload, local verification).
-- `git push origin main` triggers the real automated production pipeline (`.github/workflows/main.yml`):
-  quality checks → build 3 images → push Docker Hub → verify manifests → SSH to OCI → pre-deploy checks
-  → pre-migration backup → migrations → pull SHA images → `up -d --wait` → internal + public health
-  checks → auto-rollback on failure. See `deployment/REGISTRY_DEPLOY.md` for the full pipeline.
+- `git push origin main` starts the production pipeline in two halves. **GitHub** (`.github/workflows/main.yml`) runs the
+  quality checks, builds the 3 SHA-tagged images, pushes them to Docker Hub and verifies the manifests; it does **not** deploy.
+  **Production runs on NumzLab** (`numzfleet-prod-*`, project dir `/srv/projects/numzfleet-prod`), which is behind NAT, so it
+  *pulls*: a timer there (`numzfleet-prod-autodeploy.timer`, every 5 min, `bin/auto-deploy`) takes the newest commit whose
+  images exist, rehearses its migrations on a throwaway copy of the production DB (`bin/deploy rehearse`), deploys it with
+  health gating (`bin/deploy deploy`), rolls back by itself on failure and sends an ntfy alert. Pause: `touch
+  /srv/projects/numzfleet-prod/DEPLOY_PAUSED`. Status: `/srv/projects/numzfleet-prod/bin/auto-deploy --status`. See
+  `deployment/REGISTRY_DEPLOY.md` ("Release on NumzLab"). (The old OCI and RocketVPS hosts are retired.)
 - PC path `C:\Users\NUMERI\NUMZFLEET` is read-only backup — do not use for active dev
 
 ## Repository layout
@@ -58,7 +62,7 @@ cd /srv/projects/numzfleet
 | `traccar-fleet-system/` | Frontend (Vite, port 3003) |
 | `erb-fuel-monitor/` | ERB fuel price scraper |
 | `backend/` | Traccar runtime assets |
-| `deployment/compose/` | `docker-compose.dev.yml` (dev), `docker-compose.prod.yml` (OCI) |
+| `deployment/compose/` | `docker-compose.dev.yml` (dev), `docker-compose.prod.yml` (production, on NumzLab) |
 | `scripts/` | `dev`, `stop`, `logs`, `verify`, `backup` |
 
 Dev containers use prefix `numzfleet-dev-*`; production containers use prefix `numzfleet-prod-*`.

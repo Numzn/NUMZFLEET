@@ -26,7 +26,7 @@ Edit files in Cursor (Remote SSH). Frontend and backend reload automatically.
 
 ## Production release
 
-Every push to `main` deploys to production automatically — there's no separate release step:
+Every push to `main` that passes the checks is deployed to production automatically — there's no separate release step:
 
 ```bash
 git add .
@@ -34,8 +34,10 @@ git commit -m "your message"
 git push origin main
 ```
 
-GitHub Actions (`.github/workflows/main.yml`) then runs quality checks, builds and pushes Docker images,
-and deploys to OCI (`numz.site`) with a pre-migration backup and automatic rollback on failure. See
+GitHub Actions (`.github/workflows/main.yml`) runs the quality checks and builds and pushes the Docker images; it does
+not deploy. Production is on NumzLab (behind NAT), which pulls: within about 5 minutes its release watcher
+(`bin/auto-deploy`) rehearses the migrations on a throwaway copy of the production database, deploys the new images
+(`fleet.numz.site`) with health checks and rolls back by itself on failure, and sends an ntfy alert. See
 [deployment/REGISTRY_DEPLOY.md](../deployment/REGISTRY_DEPLOY.md) for the full pipeline.
 
 ## Access URLs (Tailscale)

@@ -1,0 +1,5 @@
+#!/bin/sh
+# NumzLab copy of numzfleet-compose (Phase 1: private, inert).
+D=/srv/projects/numzfleet-prod/deployment/compose
+exec docker compose -p numzfleet-prod --project-directory "$D" --env-file /srv/projects/numzfleet-prod/deployment/.env \
+  -f "$D/docker-compose.prod.yml" -f /srv/projects/numzfleet-prod/local/compose.override.yml "$@"

@@ -1,4 +1,47 @@
-# Release Pipeline — NumzLab dev → OCI production
+# Release Pipeline — NumzLab dev → NumzLab production
+
+> **UPDATE 2026-12-03 — production now runs on NumzLab.** The OCI host and the RocketVPS stack are retired; the sections
+> further down (marked *legacy*) describe the old SSH-to-server flow and are kept for history. What is true now is in the
+> next section.
+
+## Release on NumzLab (current)
+
+```
+git push origin main
+  -> GitHub Actions "Build release images": fuel-api tests, migration manifest, frontend lint/test/build,
+     build 3 images tagged with the full commit SHA, push to Docker Hub, verify manifests   (no deploy step)
+  -> NumzLab: numzfleet-prod-autodeploy.timer (every 5 min) runs bin/auto-deploy
+       newest commit after the running one whose three images exist
+       -> bin/deploy rehearse <sha>   migrations on a THROWAWAY copy of the newest production DB dump (no network)
+       -> bin/deploy deploy <sha>     baseline pg_dump, migrations, pull, recreate erb-worker/erb-api/fuel-api/frontend,
+                                      health gate, automatic rollback to the previous tag on failure
+       -> ntfy alert (deployed / refused / failed / needs you)
+```
+
+Why pull and not push: NumzLab is behind NAT and its SSH/Postgres/Portainer must never be exposed, so GitHub cannot reach
+it. Nothing in CI holds a key to production any more.
+
+Where things live (NumzLab): project `/srv/projects/numzfleet-prod` (compose project `numzfleet-prod`, `bin/compose`,
+`bin/deploy`, `bin/auto-deploy`, `local/compose.override.yml`, `.env` files; backed up nightly as config set `fleetprod`).
+
+| I want to ... | Do |
+|---------------|----|
+| see what the watcher did | `/srv/projects/numzfleet-prod/bin/auto-deploy --status` (log in `state/auto-deploy.log`) |
+| pause automatic deploys | `touch /srv/projects/numzfleet-prod/DEPLOY_PAUSED` (delete the file to resume) |
+| try a release without deploying | `bin/deploy check <sha>` (read-only) or `bin/deploy rehearse <sha>` (migrations on a throwaway DB) |
+| deploy by hand | `bin/deploy deploy <sha>` (full 40-hex SHA; the watcher and this tool share one lock) |
+| roll back | `bin/deploy deploy <previous-sha>`; the pre-release database dump is in `/srv/backups/manual/numzfleet-prod-deploys/<timestamp>/` |
+| retry a release the watcher refused | remove its SHA from `state/failed` (or push a fix) |
+
+Rules enforced by the tooling: a release is deployed only if all three images exist (so the CI tests passed); a change to
+`docker-compose.prod.yml` stops the deploy for manual review; deploys are blocked 02:15-04:05 UTC (nightly + off-site
+backups); a failing SHA is remembered and not retried; the two legacy baseline migrations
+(`20260503_create_operation_sessions_tables.sql`, `20260427_daily_intelligent_refueling.sql`) are skipped as on first
+install, any other failing migration stops the release.
+
+---
+
+# Legacy: NumzLab dev → OCI production
 
 **Single branch, single pipeline.** There is no staging environment and no `develop` branch — see
 [legacy/staging-archived/](../legacy/staging-archived/) for the retired v3 staging+promotion model.
