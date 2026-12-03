@@ -6,6 +6,7 @@ Copyright (c) 2024 [Your Name] - Zambian Fuel Price Monitoring
 
 import json
 import os
+import tempfile
 from datetime import datetime
 from typing import Dict, Any, Optional, Tuple
 import logging
@@ -38,8 +39,38 @@ class PriceComparator:
             self.logger.error(f"Error loading previous prices: {e}")
             return None
     
-    def save_current_prices(self, prices: Dict[str, str]) -> bool:
-        """Save current prices to file."""
+    def _write_prices_file(self, data: Dict[str, Any]) -> None:
+        """Write the served prices file atomically: erb-api reads it on every request, and a plain
+        open('w') exposes a half-written (invalid JSON) file for a moment."""
+        path = self.config.PRICES_FILE
+        directory = os.path.dirname(path) or "."
+        os.makedirs(directory, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=directory, prefix=".tmp_prices_", suffix=".json")
+        try:
+            with os.fdopen(fd, 'w', encoding='utf-8') as f:
+                json.dump(data, f, indent=2, ensure_ascii=False)
+            os.replace(tmp, path)
+        finally:
+            if os.path.exists(tmp):
+                try:
+                    os.remove(tmp)
+                except OSError:
+                    pass
+
+    def _upload_if_enabled(self) -> None:
+        try:
+            if self.config.S3_ENABLED:
+                upload_file(self.config.PRICES_FILE)
+        except Exception:
+            self.logger.warning("S3 upload failed or skipped")
+
+    def save_current_prices(self, prices: Dict[str, str], source: Optional[Dict[str, Any]] = None) -> bool:
+        """Save current prices to file.
+
+        ``timestamp`` is when these prices were published (it changes only when prices change);
+        ``verified_at`` is when ERB was last read and confirmed them (see touch_verified);
+        ``source`` (period, year, month, page_url, pdf_url) says which ERB document they came from.
+        """
         try:
             # Normalize and convert price strings to numeric values (floats) for consistent storage
             normalized = {}
@@ -50,27 +81,47 @@ class PriceComparator:
                     # Keep original if conversion fails
                     normalized[k] = v
 
+            now = datetime.now().isoformat()
             data = {
                 "status": "success",
                 "data": normalized,
-                "timestamp": datetime.now().isoformat(),
+                "timestamp": now,
+                "verified_at": now,
                 "message": "Prices saved successfully"
             }
-            
-            with open(self.config.PRICES_FILE, 'w', encoding='utf-8') as f:
-                json.dump(data, f, indent=2, ensure_ascii=False)
-            
+            if source:
+                data["source"] = dict(source)
+
+            self._write_prices_file(data)
             self.logger.info("Current prices saved successfully")
-            # Optionally upload to S3 for persistence
-            try:
-                if self.config.S3_ENABLED:
-                    upload_file(self.config.PRICES_FILE)
-            except Exception:
-                self.logger.warning("S3 upload failed or skipped")
+            self._upload_if_enabled()
             return True
-            
+
         except Exception as e:
             self.logger.error(f"Error saving current prices: {e}")
+            return False
+
+    def touch_verified(self, source: Optional[Dict[str, Any]] = None) -> bool:
+        """Record that ERB was read again and still says the same thing.
+
+        Only ``verified_at`` (and a missing ``source`` block) change; ``timestamp`` stays, because downstream
+        code (fuel-api's notification de-duplication) keys on it and must not see a "new" publication.
+        """
+        try:
+            if not os.path.exists(self.config.PRICES_FILE):
+                return False
+            with open(self.config.PRICES_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            if not isinstance(data, dict) or not isinstance(data.get("data"), dict):
+                return False
+            data["verified_at"] = datetime.now().isoformat()
+            if source and not data.get("source"):
+                data["source"] = dict(source)
+            self._write_prices_file(data)
+            self._upload_if_enabled()
+            return True
+        except Exception as e:
+            self.logger.error(f"Error recording price verification: {e}")
             return False
     
     def compare_prices(self, current_prices: Dict[str, str]) -> Tuple[bool, Dict[str, str], Dict[str, str]]:

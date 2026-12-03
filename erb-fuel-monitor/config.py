@@ -54,7 +54,29 @@ class Config:
     # When true (default), `--mode schedule` scrapes once at worker startup and refreshes
     # data/fuel_prices.json so erb-api serves current ERB prices after every container rebuild.
     ERB_STARTUP_REFRESH = os.getenv('ERB_STARTUP_REFRESH', 'true').lower() in ('1', 'true', 'yes')
-    
+
+    # --- Reliability (see README "Reliability") -------------------------------------------------
+    # Transient network failures (connection errors, timeouts, HTTP 5xx/429) are retried this many times
+    # in total with exponential spacing; other 4xx answers are never retried.
+    ERB_HTTP_ATTEMPTS = max(1, int(os.getenv('ERB_HTTP_ATTEMPTS', '3')))
+    ERB_HTTP_RETRY_SECONDS = float(os.getenv('ERB_HTTP_RETRY_SECONDS', '2'))
+    # Once a day (first tick at/after this Lusaka hour, outside the evening detection window) the worker
+    # re-reads ERB and publishes the prices of the CURRENT month if they differ from what is served.
+    # This heals a missed window, a restart after midnight, or a mid-month publication.
+    ERB_RECONCILE_HOUR = int(os.getenv('ERB_RECONCILE_HOUR', '6'))
+    # A change bigger than this (percent, any fuel) against the published prices is held back as
+    # suspicious instead of being published automatically. Set ERB_ACCEPT_LARGE_CHANGE=true to accept one.
+    ERB_MAX_PRICE_JUMP_PCT = float(os.getenv('ERB_MAX_PRICE_JUMP_PCT', '30'))
+    ERB_ACCEPT_LARGE_CHANGE = os.getenv('ERB_ACCEPT_LARGE_CHANGE', 'false').lower() in ('1', 'true', 'yes')
+    # After a failed scrape the next attempt waits 2, 4, 8 ... minutes, never more than this.
+    ERB_FAILURE_BACKOFF_MAX_MINUTES = int(os.getenv('ERB_FAILURE_BACKOFF_MAX_MINUTES', '120'))
+    # At most one failure e-mail per this many hours (the scraper used to send one every minute).
+    ERB_ERROR_NOTIFY_HOURS = float(os.getenv('ERB_ERROR_NOTIFY_HOURS', '6'))
+    # Freshness reported by the API: stale if the served prices are for an earlier month and the new month
+    # is more than this many days old, or if ERB has not been read successfully for this many hours.
+    ERB_STALE_GRACE_DAYS = int(os.getenv('ERB_STALE_GRACE_DAYS', '3'))
+    ERB_STALE_VERIFY_HOURS = int(os.getenv('ERB_STALE_VERIFY_HOURS', '72'))
+
     # Fuel Types to Monitor
     FUEL_TYPES = ["Petrol", "Diesel", "Kerosene", "Jet A-1"]
     

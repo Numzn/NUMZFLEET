@@ -10,7 +10,8 @@ import json
 import os
 import secrets
 from datetime import datetime
-from typing import Any, Dict
+from typing import Any, Dict, Optional
+from zoneinfo import ZoneInfo
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,6 +19,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from config import Config
+from reliability import freshness
 
 app = FastAPI(title="ERB Fuel Monitor API", version="1.0.0")
 security = HTTPBearer(auto_error=False)
@@ -84,18 +86,42 @@ def _read_latest_prices() -> Dict[str, Any]:
     return payload
 
 
+def _price_freshness(payload: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """How fresh the served prices are (period, ages, stale flag + reason). Never raises."""
+    try:
+        now = datetime.now(ZoneInfo(Config.MONITOR_TZ))
+        return freshness(payload, now, Config.ERB_STALE_GRACE_DAYS, Config.ERB_STALE_VERIFY_HOURS)
+    except Exception as exc:  # health must keep answering even if the cache file is odd
+        return {"present": False, "stale": True, "stale_reason": f"could not assess freshness: {exc}"}
+
+
+def _read_latest_prices_or_none() -> Optional[Dict[str, Any]]:
+    try:
+        return _read_latest_prices()
+    except HTTPException:
+        return None
+
+
 @app.get("/v1/health")
-def health() -> Dict[str, str]:
+def health() -> Dict[str, Any]:
+    """Liveness (always 200 while the process runs) plus a ``prices`` block for monitoring.
+
+    ``prices.stale`` is deliberately NOT part of the HTTP status or the Docker healthcheck: a stale price file
+    must not make the container look dead; alert on ``prices.stale`` instead.
+    """
     return {
         "status": "ok",
         "service": "erb-fuel-monitor-api",
         "timestamp": datetime.now().isoformat(),
+        "prices": _price_freshness(_read_latest_prices_or_none()),
     }
 
 
 @app.get("/v1/prices/latest")
 def latest_prices(_: None = Depends(_verify_token)) -> JSONResponse:
-    payload = _read_latest_prices()
+    payload = dict(_read_latest_prices())
+    # Additive: existing consumers read status/data/timestamp/message and ignore the rest.
+    payload["freshness"] = _price_freshness(payload)
     return JSONResponse(content=payload, headers={"Cache-Control": "no-store"})
 
 

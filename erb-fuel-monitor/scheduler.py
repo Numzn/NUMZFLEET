@@ -29,6 +29,10 @@ class ERBScheduler:
             "Scheduled monitor: 1-minute tick (lean window logic, see MONITOR_* env / Config)"
         )
 
+    # Idle actions repeat every minute; log them when they change and then once an hour, not 1,440 times a day.
+    QUIET_ACTIONS = ("poll_wait", "outside_window", "guard_skip", "backoff", "midnight_idle", "await_midnight", "noop")
+    QUIET_REPEAT_SECONDS = 3600
+
     def _run_tick(self):
         try:
             result = self.tick_function()
@@ -36,11 +40,20 @@ class ERBScheduler:
                 action = result.get("action", "")
                 if result.get("status") == "error":
                     self.logger.warning("Tick error: %s", result.get("message", result))
-                elif action and action != "poll_wait":
+                elif action and self._should_log_action(action):
                     self.logger.info("Tick: %s", action)
         except Exception as e:
             self.logger.error("Error in scheduled tick: %s", e)
     
+    def _should_log_action(self, action: str) -> bool:
+        now = time.monotonic()
+        last_action = getattr(self, "_last_logged_action", None)
+        last_at = getattr(self, "_last_logged_at", 0.0)
+        if action in self.QUIET_ACTIONS and action == last_action and now - last_at < self.QUIET_REPEAT_SECONDS:
+            return False
+        self._last_logged_action, self._last_logged_at = action, now
+        return True
+
     def start_scheduler(self):
         """Start the scheduler in a separate thread."""
         if self.is_running:

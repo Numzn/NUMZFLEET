@@ -55,6 +55,7 @@ class TestMonitorCycle(unittest.TestCase):
         Config.MONITOR_POLL_MINUTES = 10
         Config.MONITOR_WINDOW_START = "15:00"
         Config.MONITOR_WINDOW_END_HOUR = 0
+        Config.ERB_RECONCILE_HOUR = 24  # these tests cover the evening window only; the daily reconcile has its own tests
         for p in (
             Config.PRICES_FILE,
             Config.PENDING_PRICES_FILE,

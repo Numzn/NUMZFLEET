@@ -12,7 +12,7 @@ An automated fuel price monitoring system for the Energy Regulation Board (ERB) 
 
 ## ✨ Features
 
-- 🔍 **Automated Price Scraping** - Extracts current fuel prices from ERB website
+- 🔍 **Automated Price Scraping** - Reads current pump prices from the ERB monthly *Pump Price Build-up* PDF (see [How prices are read](#-how-prices-are-read))
 - 📅 **Smart Scheduling** - Lusaka afternoon window from `MONITOR_MIN_DAY` with bounded polling
 - 📧 **Email Notifications** - Sends alerts when prices change or are maintained
 - 📊 **Price Comparison** - Tracks changes between monitoring sessions
@@ -64,6 +64,7 @@ python erb_scraper_final.py --mode schedule
 ```
 erb-fuel-monitor/
 ├── erb_scraper_final.py      # Main monitoring system
+├── erb_build_up.py           # Finds the latest ERB monthly page, parses the pump price build-up PDF
 ├── monitor_cycle.py          # Lean window state machine (Lusaka), detect vs publish
 ├── config.py                 # Configuration settings
 ├── price_comparator.py       # Price comparison logic
@@ -105,7 +106,21 @@ EMAIL_TO = "recipient@example.com"
 - **Petrol** - Regular gasoline
 - **Diesel** - Diesel fuel
 - **Kerosene** - Kerosene fuel
-- **Jet A-1** - Aviation fuel (KKIA)
+- **Jet A-1** - Aviation fuel (KKIA) - *not in the build-up PDF, so currently not reported (see below)*
+
+## 🔎 How prices are read
+
+The ERB homepage no longer shows prices, and its press statement is a scanned image (it would need OCR). The scraper follows ERB's monthly publication instead:
+
+1. Fetch the homepage and pick the newest `/<month>-<year>-petroleum-pump-prices-press-statement-and-price-build-ups/` link. "Newest" is the month in the URL, not the position on the page. The homepage news widget only shows the latest four posts, so if it lists none, the expected URLs for next, this and last month are tried.
+2. On that page, find the **Pump Price Build-up** PDF (not the press statement, nor the wholesale or Jet A-1 build-ups). ERB's file names differ from month to month, so the link text and the file name are matched together.
+3. Read the PDF's text layer with [`pypdf`](https://pypi.org/project/pypdf/) (pure Python, no OS packages) and take the **Uniform Pump Price** row. ERB publishes it in **ZMW per m³**; dividing by 1000 gives the ZMW-per-litre price on the press statement (`33,061.35` becomes `33.06`, rounded half-up to two decimals). Figures are matched to products by the table header.
+
+A wrong price is worse than a missing one, so the scrape fails instead of guessing when the PDF names a different month than its page, when a price is implausible for ZMW per litre (a unit change), or when the table is not where it was expected. A failed scrape logs **one** clear `ERROR` line to `data/monitoring.log`, saves the text it could not parse to `data/erb_page_dump.txt`, and leaves the previously published prices in place. The worker never crashes on it.
+
+**Jet A-1:** the build-up table only covers Petrol, Diesel and Kerosene. Jet A-1 appears only on the image-only press statement, so it is not returned, and `erb-api` omits it (fuel-api then reports it as unavailable, `null`) until ERB lists it in the build-up.
+
+Tests use saved ERB pages and PDF text from `tests/fixtures/` and need no network. From this folder: `python -m unittest discover -s tests`.
 
 ## 🕐 Scheduling (lean monitor)
 
@@ -117,6 +132,23 @@ All window boundaries use **`MONITOR_TZ`** (default **Africa/Lusaka**).
 - **Midnight (hour 0)**: pending detection (if any) is promoted to **`fuel_prices.json`** (the file the API serves), then optional **publish** email. State resets for the next day.
 - **Worker**: `python erb_scraper_final.py --mode schedule` runs a **1-minute** scheduler loop; each tick is cheap when outside the window.
 - **Cron / Actions**: `python erb_scraper_final.py --mode once` runs a **single** tick; use a modest cron if multiple runners might overlap—prefer one primary runner and shared persistence (**S3**) if more than one host exists.
+
+## 🛡️ Reliability
+
+What keeps the served prices correct and visible when ERB or the network misbehaves.
+
+| Mechanism | Behaviour | Settings |
+|-----------|-----------|----------|
+| **Retries** | Connection errors, timeouts and HTTP 429/5xx are retried (3 attempts in total, pauses 2 s, 4 s ...). A 4xx answer or a TLS failure is not retried. | `ERB_HTTP_ATTEMPTS`, `ERB_HTTP_RETRY_SECONDS` |
+| **Daily reconcile** | Outside the evening window, the first tick at/after **06:00 Lusaka** each day (and every worker start, and `--mode reconcile`) reads ERB and brings the served prices in line: nothing served -> publish; ERB older than what is served -> keep; ERB shows a future month -> keep (the evening window hands it over at midnight); same prices -> only `verified_at` moves; otherwise publish. This heals a missed window, a restart after midnight, or a mid-month publication. | `ERB_RECONCILE_HOUR` |
+| **Sanity checks** | The parser refuses implausible prices (outside 1-500 ZMW/litre) and a PDF for the wrong month. On top of that, a change of more than **30 %** in any fuel against the served price is **held back** (reported, not published). | `ERB_MAX_PRICE_JUMP_PCT`, `ERB_ACCEPT_LARGE_CHANGE=true` to accept one |
+| **Back-off** | After a failed scrape the next attempt waits 2, 4, 8 ... minutes (max 120) instead of one attempt per minute; the failure e-mail goes out at most once per 6 hours. | `ERB_FAILURE_BACKOFF_MAX_MINUTES`, `ERB_ERROR_NOTIFY_HOURS` |
+| **Last good prices stay** | A failed scrape never touches `fuel_prices.json`; the file is written atomically (no half-written JSON for the API). | - |
+| **Freshness in the API** | `GET /v1/prices/latest` adds a `freshness` block; `GET /v1/health` adds `prices`: `period`, `published_at` (changes only when prices change), `verified_at` (last successful read of ERB), `age_hours`, `stale`, `stale_reason`. Stale = nothing cached, or prices for an earlier month more than `ERB_STALE_GRACE_DAYS` (3) into the new month, or ERB not read successfully for `ERB_STALE_VERIFY_HOURS` (72). `health` stays HTTP 200 and the Docker healthcheck ignores staleness: **alert on `prices.stale`**, do not restart on it. | `ERB_STALE_GRACE_DAYS`, `ERB_STALE_VERIFY_HOURS` |
+| **Quiet logs** | Idle scheduler ticks are logged when they change and then hourly; `monitoring.log` is rotated (2 MB x 3). | - |
+| **Live check** | `python erb_scraper_final.py --mode check` reads ERB once, prints what it found and writes nothing; exit code 1 on failure (use it from cron or monitoring). | - |
+
+`erb_page_dump.txt` (written next to the data when a PDF cannot be parsed) holds the text that failed, for fixing the parser after an ERB format change. Tests: `python -m pytest tests` (offline; ERB is replaced by saved pages and generated PDFs).
 
 ## 📧 Email Notifications
 
@@ -143,6 +175,12 @@ python erb_scraper_final.py --mode once
 
 # Continuous worker (1-minute scheduler loop)
 python erb_scraper_final.py --mode schedule
+
+# Read ERB once and print the prices, write nothing (exit 1 on failure)
+python erb_scraper_final.py --mode check
+
+# Read ERB once and publish/refresh the served prices now (with the usual safety checks)
+python erb_scraper_final.py --mode reconcile
 ```
 
 ### Running as a Service
@@ -256,7 +294,7 @@ If you do NOT want to use AWS/S3 (for example, you plan to run purely on Render 
 ### Debug Files
 
 - `data/monitoring.log` - System logs
-- `erb_page_dump.txt` - Website content (if scraping fails)
+- `data/erb_page_dump.txt` - Text that could not be parsed (if scraping fails)
 - `data/fuel_prices.json` - Current price data
 
 ## 🤝 Contributing
