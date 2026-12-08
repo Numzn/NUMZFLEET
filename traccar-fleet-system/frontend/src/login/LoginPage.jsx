@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Select, MenuItem, FormControl, Button, TextField, Link, Snackbar, IconButton, Tooltip, Box, InputAdornment,
+  Alert, Divider,
 } from '@mui/material';
 import ReactCountryFlag from 'react-country-flag';
 import { makeStyles } from 'tss-react/mui';
@@ -10,7 +11,7 @@ import QrCode2Icon from '@mui/icons-material/QrCode2';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { sessionActions } from '../store';
 import { useLocalization, useTranslation } from '../common/components/LocalizationProvider';
 import LoginLayout from './LoginLayout';
@@ -73,6 +74,8 @@ const LoginPage = () => {
   const openIdEnabled = useSelector((state) => state.session.server.openIdEnabled);
   const openIdForced = useSelector((state) => state.session.server.openIdEnabled && state.session.server.openIdForce);
   const [codeEnabled, setCodeEnabled] = useState(false);
+  const [searchParams] = useSearchParams();
+  const googleFailed = searchParams.get('google') === 'failed';
 
   const [announcementShown, setAnnouncementShown] = useState(false);
   const announcement = useSelector((state) => state.session.server.announcement);
@@ -189,6 +192,26 @@ const LoginPage = () => {
     <>
     <LoginLayout topBar={showTopBar ? topBar : null}>
       <div className={classes.container}>
+        {googleFailed && (
+          <Alert severity="warning">
+            Google sign-in didn&apos;t work. Use the same email as your NUMZFLEET account, or sign in
+            with your password. New here? Ask your administrator to add you.
+          </Alert>
+        )}
+        {openIdEnabled && (
+          <Button
+            onClick={() => handleOpenIdLogin()}
+            variant="contained"
+            disableElevation
+            color="primary"
+            size="large"
+            fullWidth
+            sx={{ py: 1.1, borderRadius: 2, fontWeight: 600 }}
+          >
+            {t('loginOpenId')}
+          </Button>
+        )}
+        {openIdEnabled && !openIdForced && <Divider>or</Divider>}
         {!openIdForced && (
           <>
             <TextField
@@ -256,18 +279,6 @@ const LoginPage = () => {
               {t('loginLogin')}
             </Button>
           </>
-        )}
-        {openIdEnabled && (
-          <Button
-            onClick={() => handleOpenIdLogin()}
-            variant="outlined"
-            color="primary"
-            size="large"
-            fullWidth
-            sx={{ py: 1.1, borderRadius: 2, fontWeight: 600 }}
-          >
-            {t('loginOpenId')}
-          </Button>
         )}
         {!openIdForced && (
           <div className={classes.extraContainer}>
