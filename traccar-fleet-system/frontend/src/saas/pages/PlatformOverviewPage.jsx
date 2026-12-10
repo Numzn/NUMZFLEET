@@ -21,6 +21,7 @@ const useStyles = makeStyles()((theme) => ({
     flexDirection: 'column',
     gap: theme.spacing(3),
     padding: theme.spacing(3),
+    [theme.breakpoints.down('sm')]: { padding: theme.spacing(1), gap: theme.spacing(2) },
   },
   header: {
     display: 'flex',
@@ -31,6 +32,11 @@ const useStyles = makeStyles()((theme) => ({
     display: 'grid',
     gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
     gap: theme.spacing(2),
+    [theme.breakpoints.down('sm')]: {
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: theme.spacing(1),
+      '& .MuiCard-root': { padding: theme.spacing(2, 1) },
+    },
   },
   statCard: {
     display: 'flex',
@@ -141,7 +147,7 @@ const PlatformOverviewPage = () => {
       </Box>
 
       {error ? (
-        <Card sx={{ backgroundColor: 'var(--error-light)', borderLeft: '4px solid red' }}>
+        <Card sx={{ backgroundColor: 'var(--error-light)' }}>
           <CardContent>
             <Typography color="error">{error}</Typography>
           </CardContent>

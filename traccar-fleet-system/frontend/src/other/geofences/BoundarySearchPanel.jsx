@@ -199,7 +199,7 @@ const BoundarySearchPanel = ({ onCreated, onDrawInstead }) => {
       {boundaries.length > 0 && (
         <Box>
           <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
-            Verified boundaries — pick the one you mean:
+            Pick the one you mean:
           </Typography>
           <List dense disablePadding>
             {boundaries.map((place) => (
@@ -217,7 +217,7 @@ const BoundarySearchPanel = ({ onCreated, onDrawInstead }) => {
       {locations.length > 0 && (
         <Box>
           <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 0.5 }}>
-            {noTown ? 'No verified town boundary — only a location:' : 'Locations without a boundary:'}
+            {noTown ? 'No town boundary found, only a location:' : 'Locations without a boundary:'}
           </Typography>
           <List dense disablePadding>
             {locations.map((place) => (
@@ -296,7 +296,7 @@ const BoundarySearchPanel = ({ onCreated, onDrawInstead }) => {
           {selected.kind === 'boundary' && (notes.droppedParts > 0 || notes.droppedHoles > 0 || notes.simplified) && (
             <Alert severity="warning">
               Preview shows exactly what will be saved:
-              {notes.droppedParts > 0 && ` this place has ${notes.droppedParts + 1} separate areas — only the largest is kept (${notes.droppedAreaPct}% of the area is left out);`}
+              {notes.droppedParts > 0 && ` this place has ${notes.droppedParts + 1} separate areas; only the largest is kept (${notes.droppedAreaPct}% of the area is left out);`}
               {notes.droppedHoles > 0 && ` ${notes.droppedHoles} inner hole(s) are filled in;`}
               {notes.simplified && ` outline simplified to ${selected.place.vertices} points (within about ${selected.place.maxDeviationM ?? 0} m of the source).`}
             </Alert>

@@ -154,7 +154,7 @@ export default function useVehicleSetupForm(vehicle) {
       } catch (e) {
         const msg = fuelApiErrorMessage(
           e,
-          'Save failed — check NumzLab connection (Fuel API) and try again.',
+          'Could not save. Check your connection and try again.',
         );
         setErr(msg);
         throw e;

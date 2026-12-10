@@ -320,7 +320,7 @@ const VehiclesPage = () => {
         <Stack spacing={RUNTIME_STACK_GAP} sx={{ minWidth: 0 }}>
           <PageHeader
             title="Fleet vehicles"
-            subtitle="Manage registered vehicles and open operational workspaces."
+            inAppBar
             actions={(
               <>
                 <Tooltip title="Refresh list">

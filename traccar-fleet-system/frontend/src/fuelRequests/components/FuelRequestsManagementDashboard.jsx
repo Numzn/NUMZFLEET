@@ -1,6 +1,5 @@
 import {
   Box,
-  Grid,
   Card,
   CardContent,
   Typography,
@@ -29,8 +28,12 @@ const FuelRequestsManagementDashboard = ({
 }) => {
   return (
     <>
-      <Grid container spacing={3} className={classes.statsGrid} sx={{ width: '100%', marginLeft: 0, marginRight: 0 }}>
-        <Grid item xs={6} sm={6} md={3} sx={{ display: 'flex', flexGrow: 1 }}>
+      {/* Four small counters side by side; on a phone they stay one row. */}
+      <Box
+        className={classes.statsGrid}
+        sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: { xs: 1, sm: 2 } }}
+      >
+        <Box sx={{ display: 'flex' }}>
           <Card
             className={`${classes.statCard} ${classes.statCardPending} ${statusFilter === 'pending' ? 'active' : ''}`}
             onClick={() => setStatusFilter('pending')}
@@ -45,9 +48,9 @@ const FuelRequestsManagementDashboard = ({
               </Box>
             </CardContent>
           </Card>
-        </Grid>
+        </Box>
 
-        <Grid item xs={6} sm={6} md={3} sx={{ display: 'flex', flexGrow: 1 }}>
+        <Box sx={{ display: 'flex' }}>
           <Card
             className={`${classes.statCard} ${classes.statCardApproved} ${statusFilter === 'approved' ? 'active' : ''}`}
             onClick={() => setStatusFilter('approved')}
@@ -62,9 +65,9 @@ const FuelRequestsManagementDashboard = ({
               </Box>
             </CardContent>
           </Card>
-        </Grid>
+        </Box>
 
-        <Grid item xs={6} sm={6} md={3} sx={{ display: 'flex', flexGrow: 1 }}>
+        <Box sx={{ display: 'flex' }}>
           <Card
             className={`${classes.statCard} ${classes.statCardFulfilled} ${statusFilter === 'fulfilled' ? 'active' : ''}`}
             onClick={() => setStatusFilter('fulfilled')}
@@ -79,9 +82,9 @@ const FuelRequestsManagementDashboard = ({
               </Box>
             </CardContent>
           </Card>
-        </Grid>
+        </Box>
 
-        <Grid item xs={6} sm={6} md={3} sx={{ display: 'flex', flexGrow: 1 }}>
+        <Box sx={{ display: 'flex' }}>
           <Card
             className={`${classes.statCard} ${classes.statCardTotal} ${statusFilter === 'all' ? 'active' : ''}`}
             onClick={() => setStatusFilter('all')}
@@ -96,8 +99,8 @@ const FuelRequestsManagementDashboard = ({
               </Box>
             </CardContent>
           </Card>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
 
       <Box className={classes.searchFilterBar}>
         <TextField

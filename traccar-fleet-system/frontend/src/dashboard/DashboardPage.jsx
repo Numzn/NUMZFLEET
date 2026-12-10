@@ -32,10 +32,8 @@ import getOperationalIndicators from '../main/fleet/vehicleOperationalIndicators
 import { resolveLiveActivityState } from '../fleet/vehicleDetail/resolveLiveActivityState.js';
 
 const SECTION_LABEL_SX = {
-  fontWeight: 800,
-  fontSize: '0.72rem',
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
+  fontWeight: 600,
+  fontSize: '0.875rem',
   color: 'text.secondary',
   mb: 1,
 };
@@ -256,6 +254,8 @@ const DashboardPage = () => {
             common/theme/components.js apply instead of a bespoke pair invented for this one banner. */}
         <Box
           sx={{
+            // On a phone the top bar names the page and the bottom bar has the map.
+            display: { xs: 'none', md: 'block' },
             mb: 2.5,
             p: { xs: 1.5, sm: 2 },
             borderRadius: 'var(--radius-lg)',
@@ -295,25 +295,25 @@ const DashboardPage = () => {
 
         {/* 1. Fleet Status */}
         <Box sx={{ mb: 2.5 }}>
-          <Typography sx={SECTION_LABEL_SX}>Fleet Status</Typography>
+          <Typography sx={SECTION_LABEL_SX}>Fleet status</Typography>
           <FleetStatusRow online={fleetStatus.online} moving={fleetStatus.moving} offline={fleetStatus.offline} />
         </Box>
 
         {/* 2. Needs Attention */}
         <Box sx={{ mb: 2.5 }}>
-          <Typography sx={SECTION_LABEL_SX}>Needs Attention</Typography>
+          <Typography sx={SECTION_LABEL_SX}>Needs attention</Typography>
           <NeedsAttentionList items={attentionItems} />
         </Box>
 
-        {/* 3. Today's Operations */}
+        {/* 3. Today's operations */}
         <Box sx={{ mb: 2.5 }}>
-          <Typography sx={SECTION_LABEL_SX}>Today&apos;s Operations</Typography>
+          <Typography sx={SECTION_LABEL_SX}>Today&apos;s operations</Typography>
           <TodayOperationsCard todayOperation={todayOperation} todayDetails={todayDetails} />
         </Box>
 
         {/* 4. Live Fleet */}
         <Box sx={{ mb: 2.5 }}>
-          <Typography sx={SECTION_LABEL_SX}>Live Fleet</Typography>
+          <Typography sx={SECTION_LABEL_SX}>Live fleet</Typography>
           <LiveFleetList rows={liveFleetRows} />
         </Box>
 

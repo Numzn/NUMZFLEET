@@ -65,6 +65,8 @@ export default function VehicleWorkspaceMobileNav({
             minWidth: 0,
             px: 0.5,
           },
+          '& .MuiBottomNavigationAction-label, & .MuiBottomNavigationAction-label.Mui-selected': { fontSize: '0.7rem' },
+          '& .Mui-selected': { fontWeight: 700 },
         }}
       >
         {primaryTabs.map((tabDef) => {

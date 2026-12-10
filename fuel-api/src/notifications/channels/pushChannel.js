@@ -4,7 +4,7 @@ import { sendWebPush, isWebPushConfigured } from '../providers/webPushProvider.j
 
 function buildPushPayload(payload) {
   return {
-    title: payload.title || 'NumzFleet notification',
+    title: payload.title || 'NUMZTRAK notification',
     body: payload.message,
     data: {
       entityType: payload.entityType,

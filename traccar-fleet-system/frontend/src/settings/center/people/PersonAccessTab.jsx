@@ -179,14 +179,14 @@ export default function PersonAccessTab({
       )}
 
       <Stack spacing={1}>
-        <Typography variant="subtitle2">NUMZFLEET Roles</Typography>
+        <Typography variant="subtitle2">Roles</Typography>
         <Typography variant="caption" sx={{ color: 'var(--color-text-secondary)' }}>
-          Separate from the Traccar settings above — this is NUMZFLEET&apos;s own record of this person&apos;s role.
+          A record of this person&apos;s role. It does not change what they can open yet.
         </Typography>
         <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
           {rolesLoading && <Typography variant="body2" color="text.secondary">Loading…</Typography>}
           {!rolesLoading && personRoleAssignments.length === 0 && (
-            <Typography variant="body2" color="text.secondary">No NUMZFLEET role assigned.</Typography>
+            <Typography variant="body2" color="text.secondary">No NUMZTRAK role assigned.</Typography>
           )}
           {personRoleAssignments.map((assignment) => (
             <Chip key={assignment.userRoleId} size="small" label={assignment.roleLabel} />
@@ -199,7 +199,7 @@ export default function PersonAccessTab({
             onClick={() => setRolesDialogOpen(true)}
             sx={{ alignSelf: 'flex-start' }}
           >
-            Manage NUMZFLEET roles
+            Manage roles
           </Button>
         )}
       </Stack>

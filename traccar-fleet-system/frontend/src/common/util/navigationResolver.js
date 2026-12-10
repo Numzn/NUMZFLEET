@@ -186,8 +186,7 @@ export function getCustomerNavigation({
       label: 'REPORTS',
       items: [
         { title: 'Fuel', path: '/reports/fuel-operations', icon: LocalGasStationOutlinedIcon, show: manager },
-        { title: 'Analytics', path: '/reports/statistics', icon: InsightsOutlinedIcon, show: admin },
-        { title: 'Activity', path: '/reports/summary', icon: BarChartOutlinedIcon, show: admin },
+        { title: 'Trips', path: '/reports/trips', icon: BarChartOutlinedIcon, show: manager },
       ].filter((i) => i.show !== false),
     },
     {

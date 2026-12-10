@@ -46,13 +46,13 @@ import { useManager } from '../common/util/permissions.js';
 
 const SectionHeading = ({ label, count, action }) => (
   <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', mb: 0.75 }}>
-    <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 700, color: 'text.secondary' }}>
+    <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 700, color: 'text.secondary' }}>
       {label}
     </Typography>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
       {action}
       {count != null && (
-        <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 700, color: 'text.secondary' }}>
+        <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 700, color: 'text.secondary' }}>
           {count}
         </Typography>
       )}
@@ -65,7 +65,7 @@ const SummaryStat = ({ value, label }) => (
     <Typography sx={{ fontSize: '1.2rem', fontWeight: 800, color: 'primary.main', lineHeight: 1.2 }}>
       {value}
     </Typography>
-    <Typography variant="caption" sx={{ letterSpacing: 0.4, color: 'text.secondary', textTransform: 'uppercase' }}>
+    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
       {label}
     </Typography>
   </Box>
@@ -451,10 +451,10 @@ const ForecastPage = () => {
           <Card variant="outlined" sx={{ borderRadius: 2 }}>
             <CardContent sx={{ py: 1.25, '&:last-child': { pb: 1.25 } }}>
               <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-                <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 800 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
                   {isPlanning ? "Today's Plan" : 'Fuel Plan'}
                 </Typography>
-                <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 700, color: 'text.secondary' }}>
+                <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 700, color: 'text.secondary' }}>
                   {vehicleCountLabel(vehicleCount)}
                 </Typography>
               </Box>

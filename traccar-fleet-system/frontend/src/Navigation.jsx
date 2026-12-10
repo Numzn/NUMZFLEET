@@ -6,7 +6,6 @@ import { useDispatch } from 'react-redux';
 import UnifiedShell from './common/components/UnifiedShell';
 import LiveMapPage from './main/LiveMapPage';
 import DashboardPage from './dashboard/DashboardPage';
-import CombinedReportPage from './reports/CombinedReportPage';
 import PositionsReportPage from './reports/PositionsReportPage';
 import ServerPage from './settings/ServerPage';
 import DevicePage from './settings/DevicePage';
@@ -21,20 +20,12 @@ import RolesSection from './settings/center/sections/RolesSection';
 import DevicesSection from './settings/center/sections/DevicesSection';
 import NotificationsSection from './settings/center/sections/NotificationsSection';
 import PositionPage from './other/PositionPage';
-import NetworkPage from './other/NetworkPage';
 import EventReportPage from './reports/EventReportPage';
 import ReplayPage from './other/ReplayPage';
 import TripReportPage from './reports/TripReportPage';
 import StopReportPage from './reports/StopReportPage';
 import SummaryReportPage from './reports/SummaryReportPage';
-import ChartReportPage from './reports/ChartReportPage';
-import CalendarsPage from './settings/CalendarsPage';
-import CalendarPage from './settings/CalendarPage';
-import ComputedAttributesPage from './settings/ComputedAttributesPage';
-import ComputedAttributePage from './settings/ComputedAttributePage';
-import StatisticsPage from './reports/StatisticsPage';
 import LoginPage from './login/LoginPage';
-import RegisterPage from './login/RegisterPage';
 import ResetPasswordPage from './login/ResetPasswordPage';
 import GeofencesPage from './other/GeofencesPage';
 import GeofencePage from './settings/GeofencePage';
@@ -44,20 +35,13 @@ import EventPage from './other/EventPage';
 import PreferencesSection from './settings/center/sections/PreferencesSection';
 import CommandDevicePage from './settings/CommandDevicePage';
 import App from './App';
-import ChangeServerPage from './login/ChangeServerPage';
 import TechnicianRoute from './common/components/TechnicianRoute';
-import ScheduledPage from './reports/ScheduledPage';
-import LogsPage from './reports/LogsPage';
-import AnnouncementPage from './settings/AnnouncementPage';
-import EmulatorPage from './other/EmulatorPage';
 import Loader from './common/components/Loader';
 import { generateLoginToken } from './common/components/NativeInterface';
 import { useLocalization } from './common/components/LocalizationProvider';
 import fetchOrThrow from './common/util/fetchOrThrow';
 import { traccarPath, traccarFetch } from './config/traccarApi.js';
-import AuditPage from './reports/AuditPage';
 import FuelOperationsReportPage from './reports/FuelOperationsReportPage';
-import ToastNotificationTest from './test/ToastNotificationTest';
 import FuelRequestsRouteGuard from './fuelRequests/FuelRequestsRouteGuard';
 import VehiclesPage from './fleet/VehiclesPage';
 import FleetDriversPage from './fleet/drivers/FleetDriversPage';
@@ -144,9 +128,7 @@ const Navigation = () => {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
-      <Route path="/change-server" element={<ChangeServerPage />} />
       <Route path="/" element={<App />}>
         <Route element={<UnifiedShell />}>
           <Route index element={<DashboardPage />} />
@@ -182,25 +164,15 @@ const Navigation = () => {
           <Route path="saas/partner/overview" element={<PartnerOverviewPage />} />
 
           <Route path="position/:id" element={<PositionPage />} />
-          <Route path="network/:positionId" element={<NetworkPage />} />
           <Route path="event/:id" element={<EventPage />} />
           <Route path="replay" element={<ReplayPage />} />
           <Route path="geofences" element={<GeofencesPage />} />
-          <Route path="emulator" element={<EmulatorPage />} />
-          <Route path="test/toast-notifications" element={<ToastNotificationTest />} />
 
           <Route path="settings" element={<SettingsRouteGuard />}>
           <Route index element={<OverviewSection />} />
           <Route path="profile" element={<ProfileSection />} />
           <Route path="security" element={<SecuritySection />} />
           <Route path="notification-preferences" element={<NotificationsSection />} />
-          <Route path="announcement" element={<SettingsCenterShell><AnnouncementPage /></SettingsCenterShell>} />
-          <Route path="calendars" element={<SettingsCenterShell><CalendarsPage /></SettingsCenterShell>} />
-          <Route path="calendar/:id" element={<SettingsCenterShell><CalendarPage /></SettingsCenterShell>} />
-          <Route path="calendar" element={<SettingsCenterShell><CalendarPage /></SettingsCenterShell>} />
-          <Route path="attributes" element={<SettingsCenterShell><ComputedAttributesPage /></SettingsCenterShell>} />
-          <Route path="attribute/:id" element={<SettingsCenterShell><ComputedAttributePage /></SettingsCenterShell>} />
-          <Route path="attribute" element={<SettingsCenterShell><ComputedAttributePage /></SettingsCenterShell>} />
           <Route path="devices" element={<TechnicianRoute><DevicesSection /></TechnicianRoute>} />
           <Route path="device/:id/command" element={<TechnicianRoute><CommandDevicePage /></TechnicianRoute>} />
           <Route path="device/:id" element={<TechnicianRoute><DevicePage /></TechnicianRoute>} />
@@ -228,18 +200,12 @@ const Navigation = () => {
           </Route>
 
           <Route path="reports">
-            <Route path="combined" element={<CombinedReportPage />} />
-            <Route path="chart" element={<ChartReportPage />} />
             <Route path="events" element={<EventReportPage />} />
             <Route path="route" element={<PositionsReportPage />} />
             <Route path="stops" element={<StopReportPage />} />
             <Route path="summary" element={<SummaryReportPage />} />
             <Route path="trips" element={<TripReportPage />} />
-            <Route path="scheduled" element={<ScheduledPage />} />
-            <Route path="statistics" element={<StatisticsPage />} />
-            <Route path="audit" element={<AuditPage />} />
             <Route path="fuel-operations" element={<FuelOperationsReportPage />} />
-            <Route path="logs" element={<LogsPage />} />
           </Route>
         </Route>
       </Route>

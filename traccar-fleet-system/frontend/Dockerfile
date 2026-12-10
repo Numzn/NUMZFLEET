@@ -22,4 +22,6 @@ FROM nginx:alpine
 RUN apk add --no-cache wget
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /app/dist /usr/share/nginx/html
+# Compress once at build time; nginx then serves the .gz copies (gzip_static).
+RUN find /usr/share/nginx/html -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' -o -name '*.json' \) -size +1k -exec gzip -9 -k {} +
 EXPOSE 80

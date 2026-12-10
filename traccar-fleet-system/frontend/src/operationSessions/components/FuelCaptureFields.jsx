@@ -37,7 +37,7 @@ export default function FuelCaptureFields({
   return (
     <Stack spacing={1.25}>
       <Box>
-        <Typography variant="caption" sx={{ letterSpacing: 0.4, color: 'text.secondary', textTransform: 'uppercase' }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           Litres dispensed
         </Typography>
         <TextField

@@ -107,7 +107,7 @@ export default function FleetDriversPage() {
       <FleetWorkspaceShell>
         <PageHeader
           title="Drivers"
-          subtitle="Everyone who drives. Open a driver to see the person behind them."
+          inAppBar
           actions={(
             <TextField
               size="small"
@@ -122,8 +122,8 @@ export default function FleetDriversPage() {
           <TableHead>
             <TableRow>
               <TableCell>Driver</TableCell>
-              <TableCell>Phone</TableCell>
-              <TableCell>Account status</TableCell>
+              <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>Phone</TableCell>
+              <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>Account status</TableCell>
               <TableCell>Current vehicle</TableCell>
               <TableCell align="right">Actions</TableCell>
             </TableRow>
@@ -142,12 +142,12 @@ export default function FleetDriversPage() {
                       {person ? person.name : 'No sign-in account'}
                     </Typography>
                   </TableCell>
-                  <TableCell>{item.phone || '—'}</TableCell>
-                  <TableCell>
+                  <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{item.phone || '—'}</TableCell>
+                  <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
                     {person ? <PersonStatusChip status={derivePersonStatus(person)} /> : '—'}
                   </TableCell>
                   <TableCell>{item.assignedVehicle?.name || '—'}</TableCell>
-                  <TableCell align="right">
+                  <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                     <Tooltip title="Edit">
                       <IconButton size="small" onClick={() => openDriver(item)}>
                         <EditIcon fontSize="small" />
@@ -176,7 +176,7 @@ export default function FleetDriversPage() {
 
         <Fab
           color="primary"
-          sx={{ position: 'fixed', bottom: 24, right: 24 }}
+          sx={{ position: 'fixed', bottom: 'calc(var(--app-tabbar-height, 0px) + 24px)', right: 24 }}
           onClick={() => setAdding(true)}
         >
           <AddIcon />

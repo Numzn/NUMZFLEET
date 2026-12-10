@@ -66,7 +66,7 @@ const connectionKeyframes = {
 
 const ConnectionIndicator = ({ socketConnected }) => (
   <Tooltip
-    title={socketConnected ? 'Live feed connected' : 'Live feed disconnected — reconnecting…'}
+    title={socketConnected ? 'Live feed connected' : 'Live feed disconnected. Reconnecting…'}
     arrow
   >
     <Box

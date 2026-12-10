@@ -1,5 +1,7 @@
 import React from 'react';
-import { Alert } from '@mui/material';
+import {
+  Box, Button, Typography,
+} from '@mui/material';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -13,17 +15,24 @@ class ErrorBoundary extends React.Component {
     return { error };
   }
 
+  componentDidCatch(error) {
+    // The technical detail belongs in the console, not on the screen.
+    console.error(error);
+  }
+
   render() {
     const { error } = this.state;
     if (error) {
       return (
-        <Alert severity="error">
-          <code
-            dangerouslySetInnerHTML={{
-              __html: error.stack.replaceAll('\n', '<br>').replaceAll(' ', '&nbsp;'),
-            }}
-          />
-        </Alert>
+        <Box sx={{ minHeight: '100svh', display: 'grid', placeContent: 'center', textAlign: 'center', p: 3, gap: 1.5 }}>
+          <Typography variant="h6" fontWeight={700}>Something went wrong</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Reload the page. If it keeps happening, tell us what you were doing.
+          </Typography>
+          <Box>
+            <Button variant="contained" onClick={() => window.location.reload()}>Reload</Button>
+          </Box>
+        </Box>
       );
     }
     const { children } = this.props;

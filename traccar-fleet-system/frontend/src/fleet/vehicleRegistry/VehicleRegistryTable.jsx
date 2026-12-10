@@ -56,7 +56,7 @@ const VehicleRegistryTable = ({
           <TableRow>
             <TableCell colSpan={6}>
               <Typography variant="body2" sx={{ color: 'var(--color-text-secondary)', py: 1 }}>
-                No vehicles yet. Add one or assign a Traccar device.
+                No vehicles yet. Add one or assign a tracker.
               </Typography>
             </TableCell>
           </TableRow>
@@ -114,7 +114,7 @@ const VehicleRegistryTable = ({
                       onClick={() => onOpenWorkspace(row.id)}
                       sx={{ textTransform: 'none', fontWeight: 600, whiteSpace: 'nowrap' }}
                     >
-                      Open workspace
+                      Open vehicle
                     </Button>
                     <Button
                       size="small"

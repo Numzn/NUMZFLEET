@@ -84,8 +84,6 @@ const useStyles = makeStyles()((theme) => ({
   sectionTitle: {
     fontSize: '12px',
     fontWeight: 500,
-    letterSpacing: '0.5px',
-    textTransform: 'uppercase',
     color: 'var(--color-text-secondary)',
   },
   menuItem: {
@@ -267,7 +265,7 @@ const UnifiedSidebar = ({
           icon: section.icon,
           activeMatch: section.match,
           disabled: !section.live,
-          disabledTooltip: !section.live ? `${section.label} — coming soon` : undefined,
+          disabledTooltip: !section.live ? `${section.label} (coming soon)` : undefined,
         })),
       })),
     ];
@@ -466,7 +464,7 @@ const UnifiedSidebar = ({
           <Box sx={{ px: collapsed ? 1.25 : 1.5, py: 1.5 }}>
             {!collapsed && (
               <Typography variant="subtitle2" fontWeight={800} letterSpacing="0.14em" color="primary.main" sx={{ mb: 0.5 }}>
-                NUMZFLEET
+                NUMZTRAK
               </Typography>
             )}
           </Box>

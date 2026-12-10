@@ -23,7 +23,7 @@ export default function VehicleFuelColumn({ deviceId }) {
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
         <EventAvailableOutlinedIcon color="primary" fontSize="small" />
         <Typography variant="subtitle1" fontWeight={600}>
-          Today&apos;s Operations
+          Today&apos;s operations
         </Typography>
       </Box>
 

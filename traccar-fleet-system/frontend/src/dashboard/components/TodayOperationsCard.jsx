@@ -20,9 +20,9 @@ function pickNextVehicle(refuels) {
 }
 
 const STATUS_COPY = {
-  planning: { label: 'Planning — awaiting approval', cta: 'Review plan', path: '/fleet/operation-sessions/prepare' },
+  planning: { label: 'Waiting for approval', cta: 'Review plan', path: '/fleet/operation-sessions/prepare' },
   inProgress: { label: 'In progress', cta: 'Continue fueling', path: '/fleet/operation-sessions/fuel' },
-  completed: { label: 'All vehicles handled — ready to review', cta: 'Review', path: '/fleet/operation-sessions/review' },
+  completed: { label: 'All vehicles done, ready to review', cta: 'Review', path: '/fleet/operation-sessions/review' },
   closed: { label: 'Closed', cta: 'View record', path: '/fleet/operation-sessions/history' },
 };
 

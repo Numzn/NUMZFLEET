@@ -7,9 +7,6 @@ import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined';
 import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
-import TodayOutlinedIcon from '@mui/icons-material/TodayOutlined';
-import CalculateOutlinedIcon from '@mui/icons-material/CalculateOutlined';
-import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined';
 import DnsOutlinedIcon from '@mui/icons-material/DnsOutlined';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import { isPartnerAdminArea, isPlatformArea } from '../../common/util/navWorkspace.js';
@@ -65,9 +62,6 @@ export const SETTINGS_SECTION_IDS = {
   devices: 'devices',
   preferences: 'preferences',
   notifications: 'notifications',
-  calendars: 'calendars',
-  computedAttributes: 'computedAttributes',
-  announcement: 'announcement',
   server: 'server',
 };
 
@@ -149,7 +143,7 @@ export const SETTINGS_SECTIONS = [
     live: true,
     requiresRole: 'manager',
     category: 'organization',
-    description: 'Everyone in your fleet — roles, status, and driver profiles.',
+    description: 'Roles, status and driver profiles.',
     // 'users'/'team' stay so search still finds this by its former name.
     keywords: ['people', 'person', 'staff', 'drivers', 'users', 'team', 'members', 'access', 'invite'],
   },
@@ -201,47 +195,6 @@ export const SETTINGS_SECTIONS = [
     category: 'personal',
     description: 'Choose which events notify you, and how.',
     keywords: ['notifications', 'alerts', 'sms', 'email', 'push', 'channels'],
-  },
-  {
-    id: SETTINGS_SECTION_IDS.calendars,
-    label: 'Calendars',
-    icon: TodayOutlinedIcon,
-    path: '/settings/calendars',
-    match: (pathname) => pathname.startsWith('/settings/calendar'),
-    live: true,
-    // Engineering tool, not a fleet-management feature. It stays (platform owner
-    // only) because scheduled reports still require a calendar to be selected;
-    // no NUMZFLEET business feature configures calendars.
-    requiresRole: 'platformOwner',
-    category: 'system',
-    description: 'Time windows used by scheduled reports (platform owner).',
-    keywords: ['calendars', 'schedule', 'time window'],
-  },
-  {
-    id: SETTINGS_SECTION_IDS.computedAttributes,
-    label: 'Computed Attributes',
-    icon: CalculateOutlinedIcon,
-    path: '/settings/attributes',
-    match: (pathname) => pathname.startsWith('/settings/attribute'),
-    live: true,
-    // Per-position scripting engine with no NUMZFLEET dependency. Kept as an
-    // engineering capability for the platform owner only.
-    requiresRole: 'platformOwner',
-    category: 'system',
-    description: 'Derived tracker values (platform owner).',
-    keywords: ['computed attributes', 'derived values', 'engineering'],
-  },
-  {
-    id: SETTINGS_SECTION_IDS.announcement,
-    label: 'Announcement',
-    icon: CampaignOutlinedIcon,
-    path: '/settings/announcement',
-    match: (pathname) => pathname.startsWith('/settings/announcement'),
-    live: true,
-    requiresRole: 'manager',
-    category: 'system',
-    description: 'Broadcast a banner to every user.',
-    keywords: ['announcement', 'broadcast', 'banner'],
   },
   {
     id: SETTINGS_SECTION_IDS.server,

@@ -68,7 +68,7 @@ export default function MaintenanceCostPanel({ costs }) {
     >
       <Grid size={{ xs: 12, md: 4 }} sx={{ display: 'flex', minWidth: 0 }}>
         <Paper variant="outlined" sx={CARD_SX}>
-          <Typography variant="overline" color="text.secondary" display="block">
+          <Typography variant="subtitle2" color="text.secondary" display="block">
             This month
           </Typography>
           <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5 }}>
@@ -110,7 +110,7 @@ export default function MaintenanceCostPanel({ costs }) {
 
       <Grid size={{ xs: 12, md: 4 }} sx={{ display: 'flex', minWidth: 0 }}>
         <Paper variant="outlined" sx={CARD_SX}>
-          <Typography variant="overline" color="text.secondary" display="block">
+          <Typography variant="subtitle2" color="text.secondary" display="block">
             Cost breakdown
           </Typography>
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 2, mt: 1 }}>
@@ -141,7 +141,7 @@ export default function MaintenanceCostPanel({ costs }) {
 
       <Grid size={{ xs: 12, md: 4 }} sx={{ display: 'flex', minWidth: 0 }}>
         <Paper variant="outlined" sx={CARD_SX}>
-          <Typography variant="overline" color="text.secondary" display="block">
+          <Typography variant="subtitle2" color="text.secondary" display="block">
             Budget remaining
           </Typography>
           <Typography variant="h4" fontWeight={800} sx={{ mt: 0.5 }}>

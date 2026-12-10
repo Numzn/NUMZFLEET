@@ -24,6 +24,7 @@ export default function PageHeader({
   meta,
   actions,
   titleVariant = 'h6',
+  inAppBar = false,
 }) {
   const metaLine = Array.isArray(meta) ? meta.filter(Boolean) : null;
 
@@ -36,7 +37,8 @@ export default function PageHeader({
       gap: 2,
     }}
     >
-      <Box sx={{ minWidth: 0 }}>
+      {/* On phones the app bar names top-level pages, so the heading would only repeat it. */}
+      <Box sx={{ minWidth: 0, display: inAppBar ? { xs: 'none', md: 'block' } : 'block' }}>
         <Typography variant={titleVariant} fontWeight={700}>{title}</Typography>
         {subtitle && (
           <Typography variant="body2" sx={{ color: 'var(--color-text-secondary)', mt: 0.5 }}>

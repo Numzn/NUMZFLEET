@@ -6,8 +6,7 @@ import {
   DialogActions,
   Button,
   Typography,
-  Box,
-} from '@mui/material';
+  } from '@mui/material';
 
 /**
  * PWA Install Prompt Component
@@ -82,34 +81,18 @@ const PWAInstallPrompt = () => {
 
   return (
     <Dialog open={isVisible} onClose={handleDismiss} maxWidth="sm" fullWidth>
-      <DialogTitle>
-        <Box display="flex" alignItems="center" gap={1}>
-          <span role="img" aria-label="rocket">
-            🚀
-          </span>
-          <Typography variant="h6">Install Fuel Management App</Typography>
-        </Box>
-      </DialogTitle>
+      <DialogTitle>Install NUMZTRAK</DialogTitle>
       <DialogContent>
-        <Typography variant="body1" gutterBottom>
-          Install the app for a better experience:
-        </Typography>
-        <Typography variant="body2" color="text.secondary" component="div" sx={{ mt: 2 }}>
-          • ⚡ Fast loading with offline support
-          <br />
-          • 🔔 Push notifications for instant updates
-          <br />
-          • 📱 App-like experience without browser
-          <br />
-          • 🏠 Quick access from your home screen
+        <Typography variant="body2">
+          Add it to your home screen to open it like any other app and get notifications.
         </Typography>
       </DialogContent>
       <DialogActions>
         <Button onClick={handleDismiss} color="primary">
-          Maybe Later
+          Not now
         </Button>
         <Button onClick={handleInstall} variant="contained" color="primary">
-          Install App
+          Install
         </Button>
       </DialogActions>
     </Dialog>

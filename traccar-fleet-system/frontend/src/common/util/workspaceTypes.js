@@ -3,7 +3,6 @@
 const FULLSCREEN_PREFIXES = [
   '/replay',
   '/geofences',
-  '/emulator',
 ];
 
 /**
@@ -17,7 +16,7 @@ export function getWorkspaceType(pathname) {
   if (FULLSCREEN_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     return 'fullscreen';
   }
-  if (pathname.startsWith('/position/') || pathname.startsWith('/network/') || pathname.startsWith('/event/')) {
+  if (pathname.startsWith('/position/') || pathname.startsWith('/event/')) {
     return 'fullscreen';
   }
   return 'default';

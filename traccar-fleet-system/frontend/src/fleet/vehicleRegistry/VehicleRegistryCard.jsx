@@ -96,7 +96,7 @@ const VehicleRegistryCard = ({
             onClick={() => onOpenWorkspace(row.id)}
             sx={{ borderRadius: 'var(--radius-md)', textTransform: 'none', fontWeight: 600 }}
           >
-            Open workspace
+            Open vehicle
           </Button>
           <Button
             variant="outlined"

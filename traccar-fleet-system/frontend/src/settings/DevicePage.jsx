@@ -212,7 +212,7 @@ function DeviceRegistrationPage() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 3, md: 5 } }}>
+    <Container maxWidth="md" sx={{ py: { xs: 1, md: 5 } }}>
       <Stack spacing={3}>
         <Box>
           <Button
@@ -222,9 +222,9 @@ function DeviceRegistrationPage() {
           >
             Back to devices
           </Button>
-          <Typography variant="h4" fontWeight={700}>Register GPS Tracker</Typography>
+          <Typography variant="h4" fontWeight={700} sx={{ fontSize: { xs: '1.35rem', md: '2.125rem' } }}>Register GPS Tracker</Typography>
           <Typography color="text.secondary" sx={{ mt: 0.5 }}>
-            Add a GPS tracker to NUMZFLEET using its IMEI.
+            Add a GPS tracker to NUMZTRAK using its IMEI.
           </Typography>
         </Box>
 
@@ -240,7 +240,7 @@ function DeviceRegistrationPage() {
           {step === 0 && (
             <Stack spacing={3}>
               <Box>
-                <Typography variant="h5" fontWeight={650}>
+                <Typography variant="h5" fontWeight={650} sx={{ fontSize: { xs: '1.1rem', md: '1.5rem' } }}>
                   How would you like to add the tracker?
                 </Typography>
                 <Typography color="text.secondary" sx={{ mt: 0.5 }}>
@@ -303,7 +303,7 @@ function DeviceRegistrationPage() {
           {step === 1 && method === 'scan' && (
             <Stack spacing={3}>
               <Box>
-                <Typography variant="h5" fontWeight={650}>Scan IMEI</Typography>
+                <Typography variant="h5" fontWeight={650} sx={{ fontSize: { xs: '1.1rem', md: '1.5rem' } }}>Scan IMEI</Typography>
                 <Typography color="text.secondary" sx={{ mt: 0.5 }}>
                   Place the tracker barcode or QR code inside the frame.
                 </Typography>
@@ -318,7 +318,7 @@ function DeviceRegistrationPage() {
           {step === 1 && method === 'manual' && (
             <Stack spacing={3}>
               <Box>
-                <Typography variant="h5" fontWeight={650}>Enter IMEI</Typography>
+                <Typography variant="h5" fontWeight={650} sx={{ fontSize: { xs: '1.1rem', md: '1.5rem' } }}>Enter IMEI</Typography>
                 <Typography color="text.secondary" sx={{ mt: 0.5 }}>
                   The IMEI is normally a 15-digit number printed on the tracker label.
                 </Typography>
@@ -346,7 +346,7 @@ function DeviceRegistrationPage() {
           {step === 2 && (
             <Stack spacing={3}>
               <Box>
-                <Typography variant="h5" fontWeight={650}>Confirm GPS tracker</Typography>
+                <Typography variant="h5" fontWeight={650} sx={{ fontSize: { xs: '1.1rem', md: '1.5rem' } }}>Confirm GPS tracker</Typography>
                 <Typography color="text.secondary" sx={{ mt: 0.5 }}>
                   Check the IMEI before registering the tracker.
                 </Typography>
@@ -390,11 +390,11 @@ function DeviceRegistrationPage() {
             <Stack spacing={3} alignItems="center" sx={{ py: 5, textAlign: 'center' }}>
               <CircularProgress size={44} />
               <Box>
-                <Typography variant="h5" fontWeight={650}>
+                <Typography variant="h5" fontWeight={650} sx={{ fontSize: { xs: '1.1rem', md: '1.5rem' } }}>
                   Registering GPS tracker
                 </Typography>
                 <Typography color="text.secondary" sx={{ mt: 0.75 }}>
-                  Creating the tracker in NUMZFLEET and preparing it for tracking.
+                  Creating the tracker in NUMZTRAK and preparing it for tracking.
                 </Typography>
               </Box>
             </Stack>
@@ -404,11 +404,11 @@ function DeviceRegistrationPage() {
             <Stack spacing={3} alignItems="center" sx={{ py: 5, textAlign: 'center' }}>
               <CheckCircleIcon color="success" sx={{ fontSize: 72 }} />
               <Box>
-                <Typography variant="h4" fontWeight={700}>
+                <Typography variant="h4" fontWeight={700} sx={{ fontSize: { xs: '1.35rem', md: '2.125rem' } }}>
                   GPS tracker registered
                 </Typography>
                 <Typography color="text.secondary" sx={{ mt: 0.75 }}>
-                  The tracker is registered in NUMZFLEET. Next, assign it to a vehicle:
+                  The tracker is registered in NUMZTRAK. Next, assign it to a vehicle:
                   open Vehicles, choose the vehicle and select Assign tracker.
                 </Typography>
               </Box>
@@ -524,13 +524,13 @@ const DeviceEditPage = () => {
   };
 
   return (
-    <Container maxWidth="sm" sx={{ py: { xs: 3, md: 5 } }}>
+    <Container maxWidth="sm" sx={{ py: { xs: 1, md: 5 } }}>
       <Stack spacing={3}>
         <Box>
           <Button startIcon={<ArrowBackIcon />} onClick={() => navigate('/settings/devices')} sx={{ mb: 2 }}>
             Back to devices
           </Button>
-          <Typography variant="h4" fontWeight={700}>Edit tracker</Typography>
+          <Typography variant="h4" fontWeight={700} sx={{ fontSize: { xs: '1.35rem', md: '2.125rem' } }}>Edit tracker</Typography>
         </Box>
 
         <Paper variant="outlined" sx={{ p: { xs: 2, md: 4 }, borderRadius: 3 }}>

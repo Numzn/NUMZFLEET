@@ -76,7 +76,7 @@ function outcomeMessage(intent) {
   const { status, confidence, executionError } = intent;
   if (status === 'completed') {
     if (confidence === 'relay_reported') {
-      return 'Tracker reported a command result. Physical immobilization is still not guaranteed—verify operationally if required.';
+      return 'Tracker reported a command result. Physical immobilization is still not guaranteed. Check the vehicle if it matters.';
     }
     if (confidence === 'sent' || confidence === 'acknowledged') {
       return 'Command submitted to tracking server. Device confirmation may still be pending.';

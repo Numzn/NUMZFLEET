@@ -63,8 +63,8 @@ export default function RoutineServiceSetupModule({
           engineLoading
             ? 'Loading odometer from Vehicle Engine…'
             : (scheduleExists
-              ? 'Where the current service interval started — moves only when a service is completed'
-              : 'Last service baseline — prefilled from live odometer when available')
+              ? 'Where this service interval started. Changes only when a service is completed.'
+              : 'Reading at the last service, filled from the odometer when available')
         }
         sx={{ mb: 2 }}
       />

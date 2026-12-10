@@ -29,7 +29,7 @@ function SummaryStat({ value, label, warn = false }) {
       <Typography sx={{ fontSize: '1.2rem', fontWeight: 800, color: warn ? 'warning.main' : 'primary.main', lineHeight: 1.2 }}>
         {value}
       </Typography>
-      <Typography variant="caption" sx={{ letterSpacing: 0.4, color: 'text.secondary', textTransform: 'uppercase' }}>
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {label}
       </Typography>
     </Box>
@@ -78,10 +78,10 @@ export default function ReviewClosePage() {
       <Card variant="outlined" sx={{ borderRadius: 2 }}>
         <CardContent sx={{ py: 1.25, '&:last-child': { pb: 1.25 } }}>
           <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 800 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
               Review
             </Typography>
-            <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 700, color: 'text.secondary' }}>
+            <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 700, color: 'text.secondary' }}>
               {vehicleCountLabel(buckets.pendingRemaining)}
             </Typography>
           </Box>
@@ -92,7 +92,7 @@ export default function ReviewClosePage() {
             <Typography sx={{ fontSize: '1.75rem', fontWeight: 800, lineHeight: 1.15 }}>
               {formatK(totalSpent)}
             </Typography>
-            <Typography variant="caption" sx={{ letterSpacing: 0.4, color: 'text.secondary', textTransform: 'uppercase' }}>
+            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
               Total Spent
             </Typography>
           </Box>

@@ -34,7 +34,7 @@ export default function DeviceTelemetryModule({
         size="small"
         type="number"
         disabled={!canSaveSpecs}
-        helperText="Advisory — device protocol defines actual interval"
+        helperText="For reference only. The tracker decides the actual interval."
         sx={{ mb: 2 }}
       />
       {canSaveSpecs && (

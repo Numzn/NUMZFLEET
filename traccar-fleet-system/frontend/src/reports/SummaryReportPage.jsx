@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   FormControl, InputLabel, Select, MenuItem, Table, TableHead, TableRow, TableBody, TableCell,
 } from '@mui/material';
@@ -11,13 +11,12 @@ import {
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
 import { useAttributePreference } from '../common/util/preferences';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import ReportsMenu from './components/ReportsMenu';
+import ReportTabs from './components/ReportTabs';
 import usePersistedState from '../common/util/usePersistedState';
 import ColumnSelect from './components/ColumnSelect';
 import { useCatch } from '../reactHelper';
 import useReportStyles from './common/useReportStyles';
 import TableShimmer from '../common/components/TableShimmer';
-import scheduleReport from './common/scheduleReport';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import useReportDeviceLabel from './common/useReportDeviceLabel';
 import exportExcel from '../common/util/exportExcel';
@@ -37,7 +36,6 @@ const columnsArray = [
 const columnsMap = new Map(columnsArray);
 
 const SummaryReportPage = () => {
-  const navigate = useNavigate();
   const { classes } = useReportStyles();
   const t = useTranslation();
   const theme = useTheme();
@@ -91,13 +89,6 @@ const SummaryReportPage = () => {
     await exportExcel(title, 'summary.xlsx', sheets, theme);
   });
 
-  const onSchedule = useCatch(async (deviceIds, groupIds, report) => {
-    report.type = 'summary';
-    report.attributes.daily = daily;
-    await scheduleReport(deviceIds, groupIds, report);
-    navigate('/reports/scheduled');
-  });
-
   const formatValue = (item, key) => {
     const value = item[key];
     switch (key) {
@@ -125,8 +116,9 @@ const SummaryReportPage = () => {
 
   return (
     <>
+      <ReportTabs />
       <div className={classes.header}>
-        <ReportFilter onShow={onShow} onExport={onExport} onSchedule={onSchedule} deviceType="multiple" loading={loading}>
+        <ReportFilter onShow={onShow} onExport={onExport} deviceType="multiple" loading={loading}>
           <div className={classes.filterItem}>
             <FormControl fullWidth>
               <InputLabel>{t('sharedType')}</InputLabel>

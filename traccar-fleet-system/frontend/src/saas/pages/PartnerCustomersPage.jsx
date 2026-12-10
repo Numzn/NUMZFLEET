@@ -102,7 +102,7 @@ const PartnerCustomersPage = () => {
       </Box>
 
       {error && (
-        <Card sx={{ backgroundColor: 'var(--error-light)', borderLeft: '4px solid red' }}>
+        <Card sx={{ backgroundColor: 'var(--error-light)' }}>
           <CardContent>
             <Typography color="error">{error}</Typography>
             <Button

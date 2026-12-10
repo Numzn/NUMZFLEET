@@ -63,11 +63,11 @@ test('typing the URL of a removed page opens nothing for anyone', () => {
   }
 });
 
-test('managers get People, Roles and Announcement — and nothing engineering', () => {
-  for (const path of ['/settings/people', '/settings/people/driver/9', '/settings/roles', '/settings/announcement']) {
+test('managers get People and Roles — and nothing engineering', () => {
+  for (const path of ['/settings/people', '/settings/people/driver/9', '/settings/roles']) {
     assert.equal(allowed(path, MANAGER), true, path);
   }
-  for (const path of ['/settings/devices', '/settings/server', '/settings/attributes', '/settings/calendars', '/settings/device/62/command']) {
+  for (const path of ['/settings/devices', '/settings/server', '/settings/device/62/command']) {
     assert.equal(allowed(path, MANAGER), false, path);
   }
 });
@@ -80,8 +80,8 @@ test('technicians get Devices (list, register, edit) but not the raw command con
   assert.equal(allowed('/settings/server', TECHNICIAN), false);
 });
 
-test('engineering screens are the platform owner only: Server, Computed Attributes, Calendars, raw device command', () => {
-  for (const path of ['/settings/server', '/settings/attributes', '/settings/attribute/1', '/settings/calendars', '/settings/calendar/2', '/settings/device/62/command']) {
+test('engineering screens are the platform owner only: Server and the raw device command', () => {
+  for (const path of ['/settings/server', '/settings/device/62/command']) {
     assert.equal(allowed(path, PLATFORM_OWNER), true, path);
   }
 });
@@ -140,14 +140,14 @@ test('the sidebar never lists generic Traccar administration', () => {
 test('the sidebar shows exactly the NUMZFLEET sections each kind of user is entitled to', () => {
   assert.deepEqual(sidebarLabels(NOBODY), ['Overview', 'Profile', 'Security', 'Preferences', 'Notifications']);
   assert.deepEqual(sidebarLabels(MANAGER), [
-    'Overview', 'Profile', 'Security', 'Preferences', 'Notifications', 'People', 'Roles', 'Announcement',
+    'Overview', 'Profile', 'Security', 'Preferences', 'Notifications', 'People', 'Roles',
   ]);
   assert.deepEqual(sidebarLabels(TECHNICIAN), [
     'Overview', 'Profile', 'Security', 'Preferences', 'Notifications', 'Devices',
   ]);
   assert.deepEqual(sidebarLabels(PLATFORM_OWNER), [
     'Overview', 'Profile', 'Security', 'Preferences', 'Notifications', 'People', 'Roles', 'Devices',
-    'Calendars', 'Computed Attributes', 'Announcement', 'Server', 'Platform',
+    'Server', 'Platform',
   ]);
 });
 

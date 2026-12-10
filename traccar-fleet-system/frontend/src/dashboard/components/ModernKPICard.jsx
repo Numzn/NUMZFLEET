@@ -51,8 +51,6 @@ const LabelText = styled(Typography)(() => ({
   fontSize: '12px',
   fontWeight: 500,
   color: 'var(--color-text-secondary)',
-  textTransform: 'uppercase',
-  letterSpacing: '0.5px',
   marginBottom: 'var(--space-2)',
 }));
 

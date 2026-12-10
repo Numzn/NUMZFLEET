@@ -2,7 +2,7 @@ import {
   Fragment, useCallback, useEffect, useRef, useState,
 } from 'react';
 import { traccarPath } from '../config/traccarApi.js';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   IconButton, Table, TableBody, TableCell, TableHead, TableRow,
 } from '@mui/material';
@@ -10,7 +10,7 @@ import GpsFixedIcon from '@mui/icons-material/GpsFixed';
 import LocationSearchingIcon from '@mui/icons-material/LocationSearching';
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import ReportsMenu from './components/ReportsMenu';
+import ReportTabs from './components/ReportTabs';
 import PositionValue from '../common/components/PositionValue';
 import ColumnSelect from './components/ColumnSelect';
 import usePositionAttributes from '../common/attributes/usePositionAttributes';
@@ -23,7 +23,6 @@ import useReportStyles from './common/useReportStyles';
 import TableShimmer from '../common/components/TableShimmer';
 import MapCamera from '../map/MapCamera';
 import MapGeofence from '../map/MapGeofence';
-import scheduleReport from './common/scheduleReport';
 import MapScale from '../map/MapScale';
 import { useRestriction } from '../common/util/permissions';
 import CollectionActions from '../settings/components/CollectionActions';
@@ -31,7 +30,6 @@ import fetchOrThrow from '../common/util/fetchOrThrow';
 import SelectField from '../common/components/SelectField';
 
 const PositionsReportPage = () => {
-  const navigate = useNavigate();
   const { classes } = useReportStyles();
   const t = useTranslation();
 
@@ -101,14 +99,9 @@ const PositionsReportPage = () => {
     window.location.assign(`${traccarPath('/api/positions/csv')}?${query.toString()}`);
   });
 
-  const onSchedule = useCatch(async (deviceIds, groupIds, report) => {
-    report.type = 'route';
-    await scheduleReport(deviceIds, groupIds, report);
-    navigate('/reports/scheduled');
-  });
-
   return (
       <div className={classes.container}>
+        <ReportTabs />
         {selectedItem && (
           <div className={classes.containerMap}>
             <MapView>
@@ -130,7 +123,7 @@ const PositionsReportPage = () => {
         )}
         <div className={classes.containerMain}>
           <div className={classes.header}>
-            <ReportFilter onShow={onShow} onExport={onExport} onSchedule={onSchedule} deviceType="single" loading={loading}>
+            <ReportFilter onShow={onShow} onExport={onExport} deviceType="single" loading={loading}>
               <div className={classes.filterItem}>
                 <SelectField
                   value={geofenceId}

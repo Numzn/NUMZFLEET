@@ -11,7 +11,7 @@ function KpiCard({ title, value, subtitle, placeholder }) {
       <Typography
         variant="caption"
         color="text.secondary"
-        sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '0.625rem' }}
+        sx={{ fontSize: '0.75rem' }}
       >
         {title}
       </Typography>

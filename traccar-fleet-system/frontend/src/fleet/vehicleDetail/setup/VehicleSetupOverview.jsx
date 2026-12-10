@@ -18,12 +18,12 @@ export default function VehicleSetupOverview({ readiness, vehicleName }) {
   return (
     <Box sx={vehicleWorkspaceCardSx}>
       <Typography variant="subtitle1" fontWeight={700} gutterBottom>
-        Setup overview
+        Progress
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
         {vehicleName
-          ? `${vehicleName} — ${completeCount}/${totalCount} modules complete`
-          : `${completeCount}/${totalCount} modules complete`}
+          ? `${vehicleName}: ${completeCount} of ${totalCount} sections done`
+          : `${completeCount} of ${totalCount} sections done`}
         {attentionCount > 0 ? ` · ${attentionCount} need attention` : ''}
       </Typography>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>

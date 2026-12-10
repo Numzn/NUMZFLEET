@@ -112,7 +112,7 @@ function varianceLabel(variance) {
 // bold value, uppercase caption label — the History-scale sibling of the
 // dashboard's ModernKPICard, restyled with plain theme colors so it sits
 // naturally on this page.
-function KpiCard({ icon, label, value, tone = 'primary' }) {
+function KpiCard({ icon, label, value }) {
   return (
     <Card variant="outlined" sx={{ borderRadius: 2, height: '100%' }}>
       <CardContent sx={{ p: 1.25, '&:last-child': { pb: 1.25 }, display: 'flex', alignItems: 'center', gap: 1.25 }}>
@@ -125,8 +125,8 @@ function KpiCard({ icon, label, value, tone = 'primary' }) {
             alignItems: 'center',
             justifyContent: 'center',
             flexShrink: 0,
-            bgcolor: (theme) => theme.palette[tone].main + '22',
-            color: `${tone}.main`,
+            bgcolor: 'var(--surface-workspace)',
+            color: 'text.secondary',
             '& svg': { fontSize: '1.15rem' },
           }}
         >
@@ -141,7 +141,6 @@ function KpiCard({ icon, label, value, tone = 'primary' }) {
               letterSpacing: 0.5,
               fontSize: '0.62rem',
               color: 'text.secondary',
-              textTransform: 'uppercase',
             }}
           >
             {label}
@@ -167,7 +166,6 @@ function StatCell({ label, value }) {
           letterSpacing: 0.5,
           fontSize: '0.65rem',
           color: 'text.secondary',
-          textTransform: 'uppercase',
           mb: 0.25,
         }}
       >
@@ -521,10 +519,10 @@ const OperationHistoryPage = () => {
           gap: 1.25,
         }}
       >
-        <KpiCard icon={<PaymentsOutlinedIcon />} label="Total Spend" value={formatK(summary.totalSpend)} tone="success" />
-        <KpiCard icon={<LocalGasStationOutlinedIcon />} label="Total Litres" value={formatLitres(summary.totalLitres)} tone="info" />
-        <KpiCard icon={<DirectionsCarFilledOutlinedIcon />} label="Vehicles Fueled" value={summary.vehiclesFueled} tone="secondary" />
-        <KpiCard icon={<ReceiptLongOutlinedIcon />} label="Sessions" value={summary.sessions} tone="warning" />
+        <KpiCard icon={<PaymentsOutlinedIcon />} label="Total Spend" value={formatK(summary.totalSpend)} />
+        <KpiCard icon={<LocalGasStationOutlinedIcon />} label="Total Litres" value={formatLitres(summary.totalLitres)} />
+        <KpiCard icon={<DirectionsCarFilledOutlinedIcon />} label="Vehicles Fueled" value={summary.vehiclesFueled} />
+        <KpiCard icon={<ReceiptLongOutlinedIcon />} label="Sessions" value={summary.sessions} />
       </Box>
 
       {/* Filters — date range refetches (backend from/to); vehicle and station filter client-side */}
@@ -616,7 +614,7 @@ const OperationHistoryPage = () => {
                     <Typography
                       variant="subtitle2"
                       fontWeight={800}
-                      sx={{ textTransform: 'uppercase', letterSpacing: 0.5 }}
+                      sx={{ }}
                     >
                       {relativeDayLabel(row.calendarDate, todayKey)}
                     </Typography>

@@ -338,7 +338,7 @@ export default function VehicleSetupPage() {
 
         {dirty && !saving && (
           <Alert severity="warning" sx={{ mb: 2 }}>
-            Unsaved setup changes — use Review setup to save before leaving.
+            You have unsaved changes. Use Review setup to save them.
           </Alert>
         )}
 
@@ -352,10 +352,7 @@ export default function VehicleSetupPage() {
         </Button>
 
         <Typography variant="h5" fontWeight={700} gutterBottom>
-          Vehicle Setup Center
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-          Prepare this vehicle for operations — enable capabilities and complete setup progressively.
+          Vehicle setup
         </Typography>
 
         {vehicle && (
@@ -364,7 +361,7 @@ export default function VehicleSetupPage() {
 
             {SETUP_MODULE_GROUPS.map((group) => (
               <Box key={group.id}>
-                <Typography variant="overline" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+                <Typography variant="subtitle2" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
                   {group.title}
                 </Typography>
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, mb: 2 }}>
@@ -399,8 +396,13 @@ export default function VehicleSetupPage() {
                 alignItems: 'center',
                 pt: 1,
                 position: { xs: 'sticky', sm: 'static' },
-                bottom: { xs: 8, sm: 'auto' },
+                bottom: { xs: -8, sm: 'auto' },
                 bgcolor: { xs: 'background.paper', sm: 'transparent' },
+                // On a phone it is a bar of its own, edge to edge, not a patch over the form.
+                mx: { xs: -2, sm: 0 },
+                px: { xs: 2, sm: 0 },
+                pb: { xs: 1, sm: 0 },
+                borderTop: { xs: '1px solid var(--surface-border)', sm: 0 },
                 zIndex: 1,
               }}
             >
@@ -417,7 +419,7 @@ export default function VehicleSetupPage() {
                   onClick={() => navigateIfClean(detailPath)}
                   sx={{ textTransform: 'none' }}
                 >
-                  Back to workspace
+                  Back to vehicle
                 </Button>
                 <Button
                   variant={dirty ? 'outlined' : 'contained'}

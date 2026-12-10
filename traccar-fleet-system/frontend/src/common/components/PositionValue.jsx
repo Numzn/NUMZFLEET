@@ -109,8 +109,6 @@ const PositionValue = ({ position, property, attribute }) => {
       return (
         formatValue(value)
       );
-    case 'network':
-      return <Link component={RouterLink} underline="none" to={`/network/${position.id}`}>{t('sharedInfoTitle')}</Link>;
     case 'geofenceIds':
       return <GeofencesValue geofenceIds={value} />;
     case 'driverUniqueId':

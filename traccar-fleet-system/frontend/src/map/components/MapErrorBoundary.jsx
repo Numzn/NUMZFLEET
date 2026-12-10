@@ -12,10 +12,6 @@ const useStyles = makeStyles()((theme) => ({
     minHeight: '200px',
     textAlign: 'center',
   },
-  errorIcon: {
-    fontSize: '4rem',
-    marginBottom: theme.spacing(2),
-  },
   errorTitle: {
     marginBottom: theme.spacing(1),
     fontWeight: 'bold',
@@ -34,9 +30,6 @@ const MapErrorFallback = ({ error, onRetry }) => {
 
   return (
     <Box className={classes.errorContainer}>
-      <Typography variant="h4" className={classes.errorIcon}>
-        🗺️
-      </Typography>
       <Typography variant="h6" className={classes.errorTitle}>
         Map Error
       </Typography>

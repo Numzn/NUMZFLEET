@@ -187,7 +187,7 @@ const ErbPricesCard = () => {
         border: '1px solid var(--surface-border)',
       }}
     >
-      <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', mb: 0.25 }}>
+      <Typography sx={{ color: 'text.secondary', fontSize: '0.75rem', fontWeight: 700, mb: 0.25 }}>
         {label}
       </Typography>
       {loading ? (

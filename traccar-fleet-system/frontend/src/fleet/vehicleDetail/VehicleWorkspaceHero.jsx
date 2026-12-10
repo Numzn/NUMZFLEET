@@ -60,7 +60,7 @@ function RoutineServiceStat({
           <Typography
             variant="caption"
             color="text.secondary"
-            sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '0.625rem' }}
+            sx={{ fontSize: '0.75rem' }}
           >
             Routine Service
           </Typography>
@@ -75,7 +75,7 @@ function RoutineServiceStat({
         <Typography
           variant="caption"
           color="text.secondary"
-          sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '0.625rem' }}
+          sx={{ fontSize: '0.75rem' }}
         >
           Routine Service
         </Typography>
@@ -107,7 +107,7 @@ function RoutineServiceStat({
       <Typography
         variant="caption"
         color="text.secondary"
-        sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '0.625rem' }}
+        sx={{ fontSize: '0.75rem' }}
       >
         {ROUTINE_SERVICE_LABEL}
       </Typography>
@@ -134,7 +134,7 @@ function StatItem({ label, value, subtitle, highlight, warn }) {
       <Typography
         variant="caption"
         color="text.secondary"
-        sx={{ textTransform: 'uppercase', letterSpacing: '0.04em', fontSize: '0.625rem' }}
+        sx={{ fontSize: '0.75rem' }}
       >
         {label}
       </Typography>
@@ -301,7 +301,8 @@ export default function VehicleWorkspaceHero({
                 width: '100%',
                 height: '100%',
                 borderRadius: 0,
-                bgcolor: WORKSPACE_COLORS.primary,
+                bgcolor: 'var(--surface-workspace)',
+                color: 'text.secondary',
                 fontSize: density.mobile ? '1.5rem' : '2rem',
               }}
             >

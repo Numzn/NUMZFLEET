@@ -212,7 +212,7 @@
     "loginTotpKey": "One-time Password Key",
     "devicesAndState": "Devices and State",
     "deviceSelected": "Selected Device",
-    "deviceTitle": "Tracking Hardware",
+    "deviceTitle": "Devices",
     "devicePrimaryInfo": "Device Title",
     "deviceSecondaryInfo": "Device Detail",
     "deviceIdentifier": "Identifier",

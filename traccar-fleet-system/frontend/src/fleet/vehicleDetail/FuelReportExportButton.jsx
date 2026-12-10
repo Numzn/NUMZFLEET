@@ -37,7 +37,7 @@ export default function FuelReportExportButton({
         lastRefill,
         trends,
         history: historyData?.history || [],
-        generatedBy: user?.name || user?.email || 'NUMZFLEET',
+        generatedBy: user?.name || user?.email || 'NUMZTRAK',
       });
     } finally {
       setExporting(false);

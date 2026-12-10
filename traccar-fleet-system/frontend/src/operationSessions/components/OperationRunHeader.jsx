@@ -14,7 +14,7 @@ const SummaryStat = ({ value, label, warn = false }) => (
     >
       {value}
     </Typography>
-    <Typography variant="caption" sx={{ letterSpacing: 0.4, color: 'text.secondary', textTransform: 'uppercase' }}>
+    <Typography variant="caption" sx={{ color: 'text.secondary' }}>
       {label}
     </Typography>
   </Box>
@@ -37,10 +37,10 @@ export default function OperationRunHeader({ session, buckets, pendingTotals }) 
     <Card variant="outlined" sx={{ borderRadius: 2, mb: 1.5 }}>
       <CardContent sx={{ py: 1.25, '&:last-child': { pb: 1.25 } }}>
         <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-          <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 800 }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
             Fueling
           </Typography>
-          <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 700, color: 'text.secondary' }}>
+          <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 700, color: 'text.secondary' }}>
             {vehicleCountLabel(counts.pendingRemaining)}
           </Typography>
         </Box>

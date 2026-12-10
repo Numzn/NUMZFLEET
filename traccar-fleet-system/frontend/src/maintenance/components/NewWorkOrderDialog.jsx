@@ -7,6 +7,7 @@ import { fetchVehicles } from '../../fleet/vehiclesApi';
 
 const PRIORITIES = ['low', 'medium', 'high'];
 const STATUSES = ['scheduled', 'in_progress', 'awaiting_parts'];
+const optionLabel = (value) => value.charAt(0).toUpperCase() + value.slice(1).replaceAll('_', ' ');
 
 export default function NewWorkOrderDialog({
   open,
@@ -134,10 +135,10 @@ export default function NewWorkOrderDialog({
         <TextField label="Workshop" value={workshop} onChange={(e) => setWorkshop(e.target.value)} />
         <TextField label="Assignee" value={assignee} onChange={(e) => setAssignee(e.target.value)} />
         <TextField select label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)}>
-          {PRIORITIES.map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}
+          {PRIORITIES.map((p) => <MenuItem key={p} value={p}>{optionLabel(p)}</MenuItem>)}
         </TextField>
         <TextField select label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
-          {STATUSES.map((s) => <MenuItem key={s} value={s}>{s.replace('_', ' ')}</MenuItem>)}
+          {STATUSES.map((s) => <MenuItem key={s} value={s}>{optionLabel(s)}</MenuItem>)}
         </TextField>
         <TextField
           label="Due date"

@@ -170,8 +170,7 @@ export default function PersonDriverTab({
         <Box>
           <Typography variant="subtitle2">Licensing and employment</Typography>
           <Typography variant="caption" sx={{ color: 'var(--color-text-secondary)' }}>
-            These are not stored anywhere yet. They are shown so the gap is visible — nothing typed
-            here would be saved, so the fields stay disabled until there is somewhere to keep them.
+            These cannot be saved yet, so the fields are switched off.
           </Typography>
         </Box>
         <Box sx={{

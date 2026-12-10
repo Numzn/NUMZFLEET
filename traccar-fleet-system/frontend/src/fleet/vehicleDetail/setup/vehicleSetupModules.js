@@ -22,14 +22,14 @@ export const SETUP_MODULE_IDS = {
 export const SETUP_MODULES = [
   {
     id: SETUP_MODULE_IDS.identity,
-    title: 'Vehicle Identity',
+    title: 'Vehicle details',
     subtitle: 'How this vehicle is identified in fleet operations',
     icon: DirectionsCarFilledIcon,
     optional: false,
   },
   {
     id: SETUP_MODULE_IDS.device,
-    title: 'Device & Telemetry',
+    title: 'Tracker',
     subtitle: 'Link the tracker and tracking preferences',
     icon: LinkIcon,
     optional: false,
@@ -57,21 +57,21 @@ export const SETUP_MODULES = [
   },
   {
     id: SETUP_MODULE_IDS.geofence,
-    title: 'Zones & Boundaries',
+    title: 'Geofences',
     subtitle: 'Assigned zones and enter/exit notifications',
     icon: FenceIcon,
     optional: true,
   },
   {
     id: SETUP_MODULE_IDS.safety,
-    title: 'Safety & Immobilization',
+    title: 'Immobilizer',
     subtitle: 'Remote immobilization when supported',
     icon: SecurityIcon,
     optional: true,
   },
   {
     id: SETUP_MODULE_IDS.alerts,
-    title: 'Alerts & Monitoring',
+    title: 'Alerts',
     subtitle: 'Which events to surface for this vehicle',
     icon: NotificationsActiveIcon,
     optional: true,
@@ -81,7 +81,7 @@ export const SETUP_MODULES = [
 export const SETUP_MODULE_GROUPS = [
   {
     id: 'identity',
-    title: 'Identity & Device',
+    title: 'Vehicle and tracker',
     moduleIds: [SETUP_MODULE_IDS.identity, SETUP_MODULE_IDS.device],
   },
   {

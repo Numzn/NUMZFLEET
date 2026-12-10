@@ -53,7 +53,7 @@ function SummaryStat({ value, label, warn = false }) {
       <Typography sx={{ fontSize: '1.2rem', fontWeight: 800, color: warn ? 'warning.main' : 'primary.main', lineHeight: 1.2 }}>
         {value}
       </Typography>
-      <Typography variant="caption" sx={{ letterSpacing: 0.4, color: 'text.secondary', textTransform: 'uppercase' }}>
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>
         {label}
       </Typography>
     </Box>
@@ -170,7 +170,7 @@ export default function SmartInvoicesPage() {
       <Card variant="outlined" sx={{ borderRadius: 2 }}>
         <CardContent sx={{ py: 1.25, '&:last-child': { pb: 1.25 } }}>
           <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-            <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 800 }}>
+            <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>
               Invoice Progress
             </Typography>
             {coverageChip && <Chip size="small" label={coverageChip.label} color={coverageChip.color} />}

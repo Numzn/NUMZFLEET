@@ -4,7 +4,6 @@ import {
 } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import CloseIcon from '@mui/icons-material/Close';
-import VpnLockIcon from '@mui/icons-material/VpnLock';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import { useDispatch, useSelector } from 'react-redux';
@@ -52,10 +51,7 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [showServerTooltip, setShowServerTooltip] = useState(false);
 
-  const registrationEnabled = useSelector((state) => state.session.server.registration);
-  const changeEnabled = useSelector((state) => !state.session.server.attributes.disableChange);
   const emailEnabled = useSelector((state) => state.session.server.emailEnabled);
   const openIdEnabled = useSelector((state) => state.session.server.openIdEnabled);
   const openIdForced = useSelector((state) => state.session.server.openIdEnabled && state.session.server.openIdForce);
@@ -127,28 +123,9 @@ const LoginPage = () => {
     return () => handleLoginTokenListeners.delete(listener);
   }, []);
 
-  useEffect(() => {
-    if (window.localStorage.getItem('hostname') !== window.location.hostname) {
-      window.localStorage.setItem('hostname', window.location.hostname);
-      setShowServerTooltip(true);
-    }
-  }, []);
-
-  const topBar = nativeEnvironment && changeEnabled ? (
-    <IconButton size="small" onClick={() => navigate('/change-server')}>
-      <Tooltip
-        title={`${t('settingsServer')}: ${window.location.hostname}`}
-        open={showServerTooltip}
-        arrow
-      >
-        <VpnLockIcon fontSize="small" />
-      </Tooltip>
-    </IconButton>
-  ) : null;
-
   return (
     <>
-    <LoginLayout topBar={topBar}>
+    <LoginLayout>
       <div className={classes.container}>
         {googleFailed && (
           <Alert severity="warning">
@@ -242,16 +219,6 @@ const LoginPage = () => {
         )}
         {!openIdForced && (
           <div className={classes.extraContainer}>
-            {registrationEnabled && (
-              <Link
-                onClick={() => navigate('/register')}
-                className={classes.link}
-                underline="none"
-                variant="body2"
-              >
-                {t('loginRegister')}
-              </Link>
-            )}
             {emailEnabled && (
               <Link
                 onClick={() => navigate('/reset-password')}

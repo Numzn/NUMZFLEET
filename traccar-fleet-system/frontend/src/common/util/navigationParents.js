@@ -5,7 +5,6 @@
 // already did this for the vehicle workspace family; this covers the rest of the app).
 
 const SETTINGS_LIST_OVERRIDES = {
-  'attributes/computed': '/settings/attributes',
   geofences: '/geofences',
 };
 

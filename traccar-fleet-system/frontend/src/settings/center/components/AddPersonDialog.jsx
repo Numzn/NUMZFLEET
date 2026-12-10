@@ -87,7 +87,7 @@ export default function AddPersonDialog({ open, currentUser, onClose, onCreated 
             disabled={busy}
             required
             fullWidth
-            helperText="At least 8 characters. Share this with them directly — there is no invite email yet."
+            helperText="At least 8 characters. Give it to them yourself; no invite email is sent yet."
           />
         </Stack>
       </DialogContent>

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useTheme } from '@mui/material/styles';
 import {
@@ -13,7 +12,7 @@ import {
 import ReportFilter from './components/ReportFilter';
 import { useAttributePreference } from '../common/util/preferences';
 import { useTranslation } from '../common/components/LocalizationProvider';
-import ReportsMenu from './components/ReportsMenu';
+import ReportTabs from './components/ReportTabs';
 import ColumnSelect from './components/ColumnSelect';
 import usePersistedState from '../common/util/usePersistedState';
 import { useCatch, useEffectAsync } from '../reactHelper';
@@ -25,7 +24,6 @@ import TableShimmer from '../common/components/TableShimmer';
 import MapMarkers from '../map/MapMarkers';
 import MapCamera from '../map/MapCamera';
 import MapGeofence from '../map/MapGeofence';
-import scheduleReport from './common/scheduleReport';
 import MapScale from '../map/MapScale';
 import fetchOrThrow from '../common/util/fetchOrThrow';
 import exportExcel from '../common/util/exportExcel';
@@ -49,7 +47,6 @@ const columnsArray = [
 const columnsMap = new Map(columnsArray);
 
 const TripReportPage = () => {
-  const navigate = useNavigate();
   const { classes } = useReportStyles();
   const t = useTranslation();
   const theme = useTheme();
@@ -134,12 +131,6 @@ const TripReportPage = () => {
     await exportExcel(t('reportTrips'), 'trips.xlsx', sheets, theme);
   });
 
-  const onSchedule = useCatch(async (deviceIds, groupIds, report) => {
-    report.type = 'trips';
-    await scheduleReport(deviceIds, groupIds, report);
-    navigate('/reports/scheduled');
-  });
-
   const formatValue = (item, key) => {
     const value = item[key];
     switch (key) {
@@ -170,6 +161,7 @@ const TripReportPage = () => {
 
   return (
       <div className={classes.container}>
+        <ReportTabs />
         {selectedItem && (
           <div className={classes.containerMap}>
             <MapView>
@@ -187,7 +179,7 @@ const TripReportPage = () => {
         )}
         <div className={classes.containerMain}>
           <div className={classes.header}>
-            <ReportFilter onShow={onShow} onExport={onExport} onSchedule={onSchedule} deviceType="multiple" loading={loading}>
+            <ReportFilter onShow={onShow} onExport={onExport} deviceType="multiple" loading={loading}>
               <ColumnSelect columns={columns} setColumns={setColumns} columnsArray={columnsArray} />
             </ReportFilter>
           </div>

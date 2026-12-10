@@ -73,7 +73,7 @@ export default function PeopleSection() {
     <SettingsCenterShell>
       <SettingsSectionPanel
         title="People"
-        description="Everyone in your fleet — their roles, status, and driver profiles."
+        description="Roles, status and driver profiles."
         actions={(
           <TextField
             size="small"

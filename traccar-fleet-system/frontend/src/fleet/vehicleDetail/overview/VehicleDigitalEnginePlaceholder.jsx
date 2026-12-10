@@ -67,7 +67,7 @@ export default function VehicleDigitalEnginePlaceholder({
     <Box sx={vehicleDashboardCardSx}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
         <Typography variant="subtitle1" fontWeight={700}>
-          Digital Engine (AI)
+          Vehicle checks
         </Typography>
         <Chip
           size="small"

@@ -54,9 +54,7 @@ export default function EditRolesDialog({
       </DialogTitle>
       <DialogContent>
         <Alert severity="info" sx={{ mb: 2 }}>
-          These are NUMZFLEET&apos;s own roles — the source of record for this person&apos;s
-          role assignment going forward, tracked separately from the Traccar settings
-          above.
+          These roles record what this person does. They do not change what the person can open yet.
         </Alert>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
         <FormGroup>

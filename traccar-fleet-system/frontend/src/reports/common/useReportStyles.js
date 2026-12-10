@@ -12,6 +12,9 @@ export default makeStyles()((theme) => ({
   },
   containerMain: {
     overflow: 'auto',
+    [theme.breakpoints.down('sm')]: {
+      '& .MuiTableCell-root': { whiteSpace: 'nowrap', padding: theme.spacing(1, 1.25) },
+    },
   },
   header: {
     position: 'sticky',

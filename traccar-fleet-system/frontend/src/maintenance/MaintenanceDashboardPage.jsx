@@ -188,6 +188,7 @@ export default function MaintenanceDashboardPage() {
     <FleetWorkspaceShell>
       <Stack spacing={RUNTIME_STACK_GAP} sx={{ width: '100%', minWidth: 0 }}>
         <PageHeader
+          inAppBar={!fleetVehicleId}
           title={`Maintenance${fleetVehicleId && vehicleEngine?.registry?.plateNumber
             ? ` · ${vehicleEngine.registry.plateNumber}`
             : ''}`}

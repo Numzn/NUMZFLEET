@@ -25,7 +25,9 @@ maplibregl.addProtocol('google', googleProtocol);
 export const map = new maplibregl.Map({
   container: element,
   attributionControl: false,
-  style: 'https://tiles.openfreemap.org/styles/liberty', // Default style
+  // Empty until a map is on screen (the style switcher then sets the chosen one), so pages
+  // without a map, the login page included, download no tiles or map fonts.
+  style: { version: 8, sources: {}, layers: [] },
   center: [0, 0], // Default center
   zoom: 2, // Default zoom
 });

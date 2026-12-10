@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { traccarPath } from '../config/traccarApi.js';
 
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
   FormControl, InputLabel, Select, MenuItem, Table, TableHead, TableRow, TableCell, TableBody, Link, IconButton,
 } from '@mui/material';
@@ -13,7 +13,7 @@ import { formatSpeed, formatTime } from '../common/util/formatter';
 import ReportFilter, { updateReportParams } from './components/ReportFilter';
 import { prefixString, unprefixString } from '../common/util/stringUtils';
 import { useTranslation, useTranslationKeys } from '../common/components/LocalizationProvider';
-import ReportsMenu from './components/ReportsMenu';
+import ReportTabs from './components/ReportTabs';
 import usePersistedState from '../common/util/usePersistedState';
 import ColumnSelect from './components/ColumnSelect';
 import { useCatch, useEffectAsync } from '../reactHelper';
@@ -24,7 +24,6 @@ import MapView from '../map/core/MapView';
 import MapGeofence from '../map/MapGeofence';
 import MapPositions from '../map/MapPositions';
 import MapCamera from '../map/MapCamera';
-import scheduleReport from './common/scheduleReport';
 import MapScale from '../map/MapScale';
 import SelectField from '../common/components/SelectField';
 import fetchOrThrow from '../common/util/fetchOrThrow';
@@ -43,7 +42,6 @@ const columnsArray = [
 const columnsMap = new Map(columnsArray);
 
 const EventReportPage = () => {
-  const navigate = useNavigate();
   const { classes } = useReportStyles();
   const t = useTranslation();
   const theme = useTheme();
@@ -149,15 +147,6 @@ const EventReportPage = () => {
     await exportExcel(t('reportEvents'), 'events.xlsx', sheets, theme);
   });
 
-  const onSchedule = useCatch(async (deviceIds, groupIds, report) => {
-    report.type = 'events';
-    if (eventTypes[0] !== 'allEvents') {
-      report.attributes.types = eventTypes.join(',');
-    }
-    await scheduleReport(deviceIds, groupIds, report);
-    navigate('/reports/scheduled');
-  });
-
   const formatValue = (item, key) => {
     const value = item[key];
     switch (key) {
@@ -210,6 +199,7 @@ const EventReportPage = () => {
 
   return (
       <div className={classes.container}>
+        <ReportTabs />
         {selectedItem && (
           <div className={classes.containerMap}>
             <MapView>
@@ -222,7 +212,7 @@ const EventReportPage = () => {
         )}
         <div className={classes.containerMain}>
           <div className={classes.header}>
-            <ReportFilter onShow={onShow} onExport={onExport} onSchedule={onSchedule} deviceType="multiple" loading={loading}>
+            <ReportFilter onShow={onShow} onExport={onExport} deviceType="multiple" loading={loading}>
               <div className={classes.filterItem}>
                 <FormControl fullWidth>
                   <InputLabel>{t('reportEventTypes')}</InputLabel>

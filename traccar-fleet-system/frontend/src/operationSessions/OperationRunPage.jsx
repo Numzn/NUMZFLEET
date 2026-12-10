@@ -199,7 +199,7 @@ const OperationRunPage = () => {
 
           {queue.length > 0 && (
             <Box>
-              <Typography variant="overline" sx={{ letterSpacing: 0.6, fontWeight: 700, color: 'text.secondary', display: 'block', mb: 0.5 }}>
+              <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 700, color: 'text.secondary', display: 'block', mb: 0.5 }}>
                 Vehicles
                 {' '}
                 (

@@ -281,7 +281,7 @@ const ServerPage = () => {
             <Accordion>
               <AccordionSummary expandIcon={<ExpandMoreIcon />}>
                 <Typography variant="subtitle1">
-                  NUMZFLEET Fuel
+                  NUMZTRAK Fuel
                 </Typography>
               </AccordionSummary>
               <AccordionDetails className={classes.details}>

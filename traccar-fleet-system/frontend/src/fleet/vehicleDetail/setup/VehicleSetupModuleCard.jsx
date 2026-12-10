@@ -45,7 +45,7 @@ export default function VehicleSetupModuleCard({
       ]}
     >
       <AccordionSummary expandIcon={<ExpandMoreIcon />}>
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 1, width: '100%', pr: 1 }}>
+        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'flex-start', justifyContent: 'space-between', gap: 1, width: '100%', pr: 1 }}>
           <Box sx={{ display: 'flex', gap: 1.5, minWidth: 0, flex: 1 }}>
             {Icon && (
               <Box sx={{ color: 'text.secondary', pt: 0.25 }}>

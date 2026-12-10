@@ -157,7 +157,7 @@ export default function ZoneMonitoringModule({
       </Button>
       <Collapse in={advancedOpen}>
         <TextField
-          label="Preferred zone radius (m) — advisory"
+          label="Preferred zone radius (m), for reference"
           value={form.geofenceRadiusM}
           onChange={(e) => patch({ geofenceRadiusM: e.target.value })}
           fullWidth

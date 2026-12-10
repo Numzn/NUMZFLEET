@@ -227,7 +227,24 @@ export default {
       size: 'small',
     },
   },
+  // The first field's floating label was cut off right under a dialog title.
+  MuiDialogContent: {
+    styleOverrides: {
+      root: {
+        '.MuiDialogTitle-root + &': { paddingTop: 8 },
+      },
+    },
+  },
   MuiSnackbar: {
+    // Pop-up messages sit above the phone's bottom bar, not on top of it.
+    styleOverrides: {
+      anchorOriginBottomCenter: {
+        '@media (max-width:899.95px)': { bottom: 'calc(var(--app-tabbar-height, 0px) + 8px)' },
+      },
+      anchorOriginBottomRight: {
+        '@media (max-width:899.95px)': { bottom: 'calc(var(--app-tabbar-height, 0px) + 8px)' },
+      },
+    },
     defaultProps: {
       anchorOrigin: {
         vertical: 'bottom',

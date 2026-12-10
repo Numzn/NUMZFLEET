@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react';
-import { traccarPath } from '../../config/traccarApi.js';
 
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -11,7 +10,6 @@ import { useTranslation } from '../../common/components/LocalizationProvider';
 import useReportStyles from '../common/useReportStyles';
 import SplitButton from '../../common/components/SplitButton';
 import SelectField from '../../common/components/SelectField';
-import { useRestriction } from '../../common/util/permissions';
 
 export const updateReportParams = (searchParams, setSearchParams, key, values) => {
   const newParams = new URLSearchParams(searchParams);
@@ -23,14 +21,12 @@ export const updateReportParams = (searchParams, setSearchParams, key, values) =
 };
 
 const ReportFilter = ({
-  children, onShow, onExport, onSchedule, deviceType, loading,
+  children, onShow, onExport, deviceType, loading,
 }) => {
   const { classes } = useReportStyles();
   const t = useTranslation();
 
   const [searchParams, setSearchParams] = useSearchParams();
-
-  const readonly = useRestriction('readonly');
 
   const devices = useSelector((state) => state.devices.items);
 
@@ -43,14 +39,9 @@ const ReportFilter = ({
   const [customTo, setCustomTo] = useState(dayjs().locale('en').format('YYYY-MM-DDTHH:mm'));
   const [selectedOption, setSelectedOption] = useState('json');
 
-  const [description, setDescription] = useState();
-  const [calendarId, setCalendarId] = useState();
 
   const evaluateDisabled = () => {
     if (deviceType !== 'none' && !deviceIds.length && !groupIds.length) {
-      return true;
-    }
-    if (selectedOption === 'schedule' && (!description || !calendarId)) {
       return true;
     }
     return loading;
@@ -65,9 +56,6 @@ const ReportFilter = ({
     if (onExport && loaded) {
       result.export = t('reportExport');
       result.print = t('reportPrint');
-    }
-    if (onSchedule && !readonly) {
-      result.schedule = t('reportSchedule');
     }
     return result;
   }
@@ -135,13 +123,6 @@ const ReportFilter = ({
 
   const onClick = (type) => {
     switch (type) {
-      case 'schedule':
-        onSchedule(deviceIds, groupIds, {
-          description,
-          calendarId,
-          attributes: {},
-        });
-        break;
       case 'json':
       default:
         showReport();
@@ -154,7 +135,7 @@ const ReportFilter = ({
       {deviceType !== 'none' && (
         <div className={classes.filterItem}>
           <SelectField
-            label={t(deviceType === 'multiple' ? 'deviceTitle' : 'reportDevice')}
+            label={deviceType === 'multiple' ? 'Vehicles' : t('sharedDevice')}
             data={Object.values(devices).sort((a, b) => a.name.localeCompare(b.name))}
             value={deviceType === 'multiple' ? deviceIds : deviceIds.find(() => true)}
             onChange={(e) => {
@@ -166,65 +147,41 @@ const ReportFilter = ({
           />
         </div>
       )}
-      {selectedOption !== 'schedule' ? (
-        <>
-          <div className={classes.filterItem}>
-            <FormControl fullWidth>
-              <InputLabel>{t('reportPeriod')}</InputLabel>
-              <Select label={t('reportPeriod')} value={period} onChange={(e) => setPeriod(e.target.value)}>
-                <MenuItem value="today">{t('reportToday')}</MenuItem>
-                <MenuItem value="yesterday">{t('reportYesterday')}</MenuItem>
-                <MenuItem value="thisWeek">{t('reportThisWeek')}</MenuItem>
-                <MenuItem value="previousWeek">{t('reportPreviousWeek')}</MenuItem>
-                <MenuItem value="thisMonth">{t('reportThisMonth')}</MenuItem>
-                <MenuItem value="previousMonth">{t('reportPreviousMonth')}</MenuItem>
-                <MenuItem value="custom">{t('reportCustom')}</MenuItem>
-              </Select>
-            </FormControl>
-          </div>
-          {period === 'custom' && (
-            <div className={classes.filterItem}>
-              <TextField
-                label={t('reportFrom')}
-                type="datetime-local"
-                value={customFrom}
-                onChange={(e) => setCustomFrom(e.target.value)}
-                fullWidth
-              />
-            </div>
-          )}
-          {period === 'custom' && (
-            <div className={classes.filterItem}>
-              <TextField
-                label={t('reportTo')}
-                type="datetime-local"
-                value={customTo}
-                onChange={(e) => setCustomTo(e.target.value)}
-                fullWidth
-              />
-            </div>
-          )}
-        </>
-      ) : (
-        <>
-          <div className={classes.filterItem}>
-            <TextField
-              value={description || ''}
-              onChange={(event) => setDescription(event.target.value)}
-              label={t('sharedDescription')}
-              fullWidth
-            />
-          </div>
-          <div className={classes.filterItem}>
-            <SelectField
-              value={calendarId}
-              onChange={(event) => setCalendarId(Number(event.target.value))}
-              endpoint={traccarPath('/api/calendars')}
-              label={t('sharedCalendar')}
-              fullWidth
-            />
-          </div>
-        </>
+      <div className={classes.filterItem}>
+        <FormControl fullWidth>
+          <InputLabel>{t('reportPeriod')}</InputLabel>
+          <Select label={t('reportPeriod')} value={period} onChange={(e) => setPeriod(e.target.value)}>
+            <MenuItem value="today">{t('reportToday')}</MenuItem>
+            <MenuItem value="yesterday">{t('reportYesterday')}</MenuItem>
+            <MenuItem value="thisWeek">{t('reportThisWeek')}</MenuItem>
+            <MenuItem value="previousWeek">{t('reportPreviousWeek')}</MenuItem>
+            <MenuItem value="thisMonth">{t('reportThisMonth')}</MenuItem>
+            <MenuItem value="previousMonth">{t('reportPreviousMonth')}</MenuItem>
+            <MenuItem value="custom">{t('reportCustom')}</MenuItem>
+          </Select>
+        </FormControl>
+      </div>
+      {period === 'custom' && (
+        <div className={classes.filterItem}>
+          <TextField
+            label={t('reportFrom')}
+            type="datetime-local"
+            value={customFrom}
+            onChange={(e) => setCustomFrom(e.target.value)}
+            fullWidth
+          />
+        </div>
+      )}
+      {period === 'custom' && (
+        <div className={classes.filterItem}>
+          <TextField
+            label={t('reportTo')}
+            type="datetime-local"
+            value={customTo}
+            onChange={(e) => setCustomTo(e.target.value)}
+            fullWidth
+          />
+        </div>
       )}
       {children}
       <div className={classes.filterItem}>

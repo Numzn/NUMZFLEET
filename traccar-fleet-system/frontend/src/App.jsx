@@ -68,14 +68,14 @@ const App = () => {
           if (fuelProbe.status === 401) {
             await traccarFetch('/api/session', { method: 'DELETE' });
             window.sessionStorage.setItem('postLogin', pathname + search);
-            navigate(newServer ? '/register' : '/login', { replace: true });
+            navigate('/login', { replace: true });
           }
         } catch {
           // Ignore probe failures (network, server issues). This check is only to detect stale cookies.
         }
       } else {
         window.sessionStorage.setItem('postLogin', pathname + search);
-        navigate(newServer ? '/register' : '/login', { replace: true });
+        navigate('/login', { replace: true });
       }
     }
     return null;

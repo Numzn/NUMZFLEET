@@ -13,7 +13,6 @@ import TodayIcon from '@mui/icons-material/Today';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import ArchiveIcon from '@mui/icons-material/Archive';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import PersonIcon from '@mui/icons-material/Person';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import InfoIcon from '@mui/icons-material/Info';
 import FuelApprovalDialog from './FuelApprovalDialog';
@@ -36,17 +35,9 @@ const useStyles = makeStyles()((theme) => ({
     boxSizing: 'border-box',
   },
   statsGrid: {
-    marginTop: theme.spacing(3),
-    marginBottom: theme.spacing(4),
+    marginTop: theme.spacing(1),
+    marginBottom: theme.spacing(2),
     width: '100%',
-    maxWidth: '100%',
-    marginLeft: 0,
-    marginRight: 0,
-    '& > .MuiGrid-item': {
-      paddingTop: theme.spacing(2),
-      display: 'flex',
-      flex: '1 1 auto', // Equal space distribution
-    },
   },
   statCard: {
     height: '100%',
@@ -69,76 +60,20 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   statCardPending: {
-    backgroundColor: theme.palette.mode === 'dark' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(245, 158, 11, 0.08)',
-    borderColor: theme.palette.mode === 'dark' ? 'rgba(245, 158, 11, 0.3)' : 'rgba(245, 158, 11, 0.2)',
-    '&.active': {
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(245, 158, 11, 0.25)' : 'rgba(245, 158, 11, 0.15)',
-      borderColor: '#F59E0B',
-    },
-    '& .stat-icon': {
-      color: '#F59E0B',
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(245, 158, 11, 0.15)',
-    },
-    '& .stat-value': {
-      color: '#F59E0B',
-    },
-    '& .stat-label': {
-      color: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.6)',
-    },
+    '& .stat-icon, & .stat-value': { color: 'var(--color-warning)' },
+    '& .stat-label': { color: 'var(--color-text-secondary)' },
   },
   statCardApproved: {
-    backgroundColor: theme.palette.mode === 'dark' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.08)',
-    borderColor: theme.palette.mode === 'dark' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(16, 185, 129, 0.2)',
-    '&.active': {
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(16, 185, 129, 0.25)' : 'rgba(16, 185, 129, 0.15)',
-      borderColor: '#10B981',
-    },
-    '& .stat-icon': {
-      color: '#10B981',
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(16, 185, 129, 0.15)',
-    },
-    '& .stat-value': {
-      color: '#10B981',
-    },
-    '& .stat-label': {
-      color: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.6)',
-    },
+    '& .stat-icon, & .stat-value': { color: 'var(--color-success)' },
+    '& .stat-label': { color: 'var(--color-text-secondary)' },
   },
   statCardFulfilled: {
-    backgroundColor: theme.palette.mode === 'dark' ? 'rgba(176, 141, 39, 0.15)' : 'rgba(176, 141, 39, 0.08)',
-    borderColor: theme.palette.mode === 'dark' ? 'rgba(176, 141, 39, 0.3)' : 'rgba(176, 141, 39, 0.2)',
-    '&.active': {
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(176, 141, 39, 0.25)' : 'rgba(176, 141, 39, 0.15)',
-      borderColor: 'var(--color-brand-accent)',
-    },
-    '& .stat-icon': {
-      color: 'var(--color-brand-accent)',
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(176, 141, 39, 0.2)' : 'rgba(176, 141, 39, 0.15)',
-    },
-    '& .stat-value': {
-      color: 'var(--color-brand-accent)',
-    },
-    '& .stat-label': {
-      color: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.6)',
-    },
+    '& .stat-icon, & .stat-value': { color: 'var(--color-text-primary)' },
+    '& .stat-label': { color: 'var(--color-text-secondary)' },
   },
   statCardTotal: {
-    backgroundColor: theme.palette.mode === 'dark' ? 'rgba(107, 114, 128, 0.15)' : 'rgba(107, 114, 128, 0.08)',
-    borderColor: theme.palette.mode === 'dark' ? 'rgba(107, 114, 128, 0.3)' : 'rgba(107, 114, 128, 0.2)',
-    '&.active': {
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(107, 114, 128, 0.25)' : 'rgba(107, 114, 128, 0.15)',
-      borderColor: '#6B7280',
-    },
-    '& .stat-icon': {
-      color: '#6B7280',
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(107, 114, 128, 0.2)' : 'rgba(107, 114, 128, 0.15)',
-    },
-    '& .stat-value': {
-      color: '#6B7280',
-    },
-    '& .stat-label': {
-      color: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.6)',
-    },
+    '& .stat-icon, & .stat-value': { color: 'var(--color-text-primary)' },
+    '& .stat-label': { color: 'var(--color-text-secondary)' },
   },
   statCardContent: {
     padding: theme.spacing(2.5),
@@ -149,6 +84,16 @@ const useStyles = makeStyles()((theme) => ({
     gap: theme.spacing(2),
     minHeight: 100,
     height: '100%',
+    [theme.breakpoints.down('sm')]: {
+      justifyContent: 'center',
+      minHeight: 0,
+      padding: theme.spacing(1, 0.5),
+      '&:last-child': { paddingBottom: theme.spacing(1) },
+      '& .stat-icon': { display: 'none' },
+      '& .stat-value': { fontSize: '1.4rem' },
+      '& .stat-label': { fontSize: '0.6rem', letterSpacing: 0 },
+      '& > div': { alignItems: 'center' },
+    },
   },
   statCardIconWrapper: {
     display: 'flex',
@@ -180,8 +125,6 @@ const useStyles = makeStyles()((theme) => ({
   statCardLabel: {
     fontSize: '0.75rem',
     fontWeight: 500,
-    textTransform: 'uppercase',
-    letterSpacing: '0.05em',
     opacity: 0.8,
   },
   searchFilterBar: {
@@ -196,6 +139,18 @@ const useStyles = makeStyles()((theme) => ({
       : 'rgba(0, 0, 0, 0.02)',
     borderRadius: '12px',
     border: `1px solid ${theme.palette.divider}`,
+    // On a phone: search on its own line, the two filters side by side, no box around them.
+    [theme.breakpoints.down('sm')]: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+      gap: theme.spacing(1),
+      padding: 0,
+      marginBottom: theme.spacing(2),
+      border: 0,
+      background: 'none',
+      '& > :first-of-type': { gridColumn: '1 / -1', minWidth: 0 },
+      '& > *': { minWidth: 0 },
+    },
   },
   searchField: {
     flex: '1 1 300px',
@@ -261,11 +216,8 @@ const useStyles = makeStyles()((theme) => ({
         : 'rgba(0, 0, 0, 0.15)',
     },
   },
-  requestCardNew: {
-    borderLeft: '3px solid var(--color-brand-accent)',
-  },
+  requestCardNew: {},
   requestCardWarning: {
-    borderLeft: '3px solid #F59E0B',
     backgroundColor: theme.palette.mode === 'dark' 
       ? 'rgba(245, 158, 11, 0.06)' 
       : 'rgba(245, 158, 11, 0.04)',
@@ -338,11 +290,6 @@ const useStyles = makeStyles()((theme) => ({
   emptyState: {
     textAlign: 'center',
     padding: theme.spacing(6),
-  },
-  emptyStateIcon: {
-    fontSize: '4rem',
-    color: theme.palette.text.secondary,
-    marginBottom: theme.spacing(2),
   },
   emptyStateText: {
     color: theme.palette.text.secondary,
@@ -700,7 +647,7 @@ const FuelRequestsCard = () => {
               size="small" 
               color="primary" 
               variant="outlined"
-              sx={{ mb: 1, fontWeight: 600 }}
+              sx={{ mb: 1, fontWeight: 600, alignSelf: 'flex-start' }}
             />
           )}
           
@@ -720,12 +667,6 @@ const FuelRequestsCard = () => {
           </Box>
 
           <Box className={classes.requestInfo}>
-            <Box className={classes.requestInfoRow}>
-              <PersonIcon fontSize="small" />
-              <Typography variant="body2">
-                Driver ID: {request.userId}
-              </Typography>
-            </Box>
             
             <Box className={classes.requestInfoRow}>
               <LocalGasStationIcon fontSize="small" />
@@ -847,7 +788,7 @@ const FuelRequestsCard = () => {
         <AccordionDetails>
           <Grid container spacing={2.5}>
             {requests.map((request) => (
-              <Grid item xs={12} sm={6} md={4} key={request.id}>
+              <Grid size={{ xs: 12, sm: 6, md: 4 }} key={request.id}>
                 {renderRequestCard(request)}
               </Grid>
             ))}
@@ -864,11 +805,8 @@ const FuelRequestsCard = () => {
     
     return (
       <Box className={classes.emptyState}>
-        <Typography className={classes.emptyStateIcon}>
-          {hasFilters ? '🔍' : stats.total === 0 ? '🎉' : '✅'}
-        </Typography>
         <Typography variant="h5" fontWeight={600} gutterBottom>
-          {hasFilters ? 'No requests found' : stats.total === 0 ? 'All caught up!' : 'All requests processed!'}
+          {hasFilters ? 'No requests found' : stats.total === 0 ? 'No requests yet' : 'All requests handled'}
         </Typography>
         <Typography variant="body1" className={classes.emptyStateText}>
           {hasFilters 

@@ -19,6 +19,8 @@ import FleetSidebar from '../../main/fleet/FleetSidebar';
 import usePersistedState, { savePersistedState } from '../util/usePersistedState';
 import { getWorkspaceType } from '../util/workspaceTypes';
 import { resolveShellChrome } from './shellChrome';
+import MobileTabBar from './MobileTabBar';
+import { hidesTabBar, phoneTitle } from '../util/mobileNav.js';
 import { TOPBAR_HEIGHT } from '../styles/topbarStyles';
 import {
   FLEET_SIDEBAR_RAIL_WIDTH_PX,
@@ -110,6 +112,7 @@ function UnifiedShellContent() {
   const { chrome } = useLiveMapChrome();
   const { title: topBarTitle } = useTopBarTitle();
   const fleetSidebarCollapsed = useSelector((s) => s.fleetInteraction.sidebarCollapsed);
+  const shownTitle = topBarTitle || (desktop ? null : phoneTitle(location.pathname));
 
   // One flag for the single temporary nav drawer. The default workspace, the
   // live map and fullscreen pages never show it at the same time, so they do
@@ -276,9 +279,9 @@ function UnifiedShellContent() {
                   <MenuIcon />
                 </IconButton>
               )}
-              {topBarTitle ? (
+              {shownTitle ? (
                 <Typography variant="subtitle1" fontWeight={700} noWrap sx={{ flex: 1 }}>
-                  {topBarTitle}
+                  {shownTitle}
                 </Typography>
               ) : (
                 <Box sx={{ flex: 1 }} />
@@ -333,6 +336,9 @@ function UnifiedShellContent() {
       >
         <Outlet />
       </Box>
+      {!desktop && !hidesTabBar(location.pathname, workspaceType) && (
+        <MobileTabBar onMore={() => setNavDrawerOpen(true)} />
+      )}
     </Box>
   );
 

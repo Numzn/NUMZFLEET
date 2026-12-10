@@ -185,8 +185,6 @@ export default function PendingRefuelCard({
             sx={{
               fontSize: '0.8rem',
               fontWeight: 900,
-              letterSpacing: 0.5,
-              textTransform: 'uppercase',
               color: fuelColor || 'text.secondary',
             }}
           >

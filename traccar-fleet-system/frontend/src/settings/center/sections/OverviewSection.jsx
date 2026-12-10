@@ -85,7 +85,7 @@ export default function OverviewSection() {
             {quickAccess.map((section) => {
               const Icon = section.icon;
               return (
-                <Grid item xs={12} sm={6} key={section.id}>
+                <Grid size={{ xs: 12, sm: 6 }} key={section.id}>
                   <ButtonBase
                     onClick={() => navigate(section.path)}
                     sx={{

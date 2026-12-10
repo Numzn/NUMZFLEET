@@ -28,7 +28,7 @@ export function UnavailableField({ label }) {
       disabled
       fullWidth
       size="small"
-      helperText="Not stored yet — needs backend support"
+      helperText="Cannot be saved yet"
     />
   );
 }

@@ -15,7 +15,7 @@ export function isDeliverableEmail(address) {
 }
 
 const SENDER_FOOTER_TEXT = 'NUMZ Technologies — automated fleet notification. '
-  + 'Manage what you receive by email in NUMZFLEET Settings > Notifications.';
+  + 'Manage what you receive by email in NUMZTRAK Settings > Notifications.';
 
 /**
  * Builds a plain-text body. Deliberately simple — this is a notification
@@ -96,7 +96,7 @@ export async function deliverEmailNotification(payload) {
   }
 
   try {
-    const subject = payload.title || 'NumzFleet notification';
+    const subject = payload.title || 'NUMZTRAK notification';
     const result = await sendEmail({
       to: address,
       subject,

@@ -148,6 +148,7 @@ export default function VehicleHealthSidebar({
           minHeight: 0,
         }}
       >
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, gap: 0.5 }}>
         <Box
           sx={{
             position: 'relative',
@@ -189,10 +190,11 @@ export default function VehicleHealthSidebar({
             <Typography variant="body1" fontWeight={800} lineHeight={1} sx={{ fontSize: '1.1rem' }}>
               {composite != null ? `${composite}%` : '—'}
             </Typography>
-            <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ fontSize: '0.625rem' }}>
-              {composite != null ? label : (scoredCount === 0 ? 'No data' : 'Partial')}
-            </Typography>
           </Box>
+        </Box>
+          <Typography variant="caption" color="text.secondary" fontWeight={600}>
+            {composite != null ? label : (scoredCount === 0 ? 'No data' : 'Partial')}
+          </Typography>
         </Box>
 
         <Box

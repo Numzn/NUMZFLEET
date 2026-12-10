@@ -112,7 +112,7 @@ export default function RoutineServiceOpsPanel({
     <>
       <OperationalItemPanel
         title={ROUTINE_SERVICE_LABEL}
-        subtitle="Daily maintenance — interval changes are made in Vehicle Setup only."
+        subtitle="Change the interval in Vehicle setup."
         icon={BuildOutlinedIcon}
         statusLabel={nextService.statusLabel || '—'}
         statusColor={statusColor}

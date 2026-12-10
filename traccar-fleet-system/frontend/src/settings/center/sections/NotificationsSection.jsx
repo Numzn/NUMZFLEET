@@ -150,7 +150,7 @@ export default function NotificationsSection() {
       >
         <PushSubscriptionControl />
         <Box sx={{ overflowX: 'auto' }}>
-          <Table size="small">
+          <Table size="small" sx={{ '& .MuiTableCell-root': { px: { xs: 0.5, sm: 2 } } }}>
             <TableHead>
               <TableRow>
                 <TableCell>Event type</TableCell>

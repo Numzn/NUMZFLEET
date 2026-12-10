@@ -104,7 +104,7 @@ export default function CreateOrganizationDialog({
         <DialogTitle>{result.name} created</DialogTitle>
         <DialogContent>
           <Alert severity="success" sx={{ mb: 2 }}>
-            Hand these credentials to the new admin now — the password will not be shown again.
+            Give these to the new admin now. The password will not be shown again.
           </Alert>
           <Stack spacing={1.5}>
             <TextField label="Admin email" value={result.admin.email} InputProps={{ readOnly: true }} size="small" />
@@ -153,7 +153,7 @@ export default function CreateOrganizationDialog({
           />
 
           <Divider />
-          <Typography variant="overline" color="text.secondary">First administrator (optional)</Typography>
+          <Typography variant="subtitle2" color="text.secondary">First administrator (optional)</Typography>
           <TextField label="Full name" value={form.adminName} onChange={set('adminName')} size="small" />
           <TextField label="Email" value={form.adminEmail} onChange={set('adminEmail')} size="small" />
           <TextField
@@ -161,7 +161,7 @@ export default function CreateOrganizationDialog({
             value={form.adminPassword}
             onChange={set('adminPassword')}
             type={showPassword ? 'text' : 'password'}
-            helperText="At least 6 characters — hand this to the admin directly"
+            helperText="At least 6 characters. Give it to the admin directly."
             size="small"
             InputProps={{
               endAdornment: (
