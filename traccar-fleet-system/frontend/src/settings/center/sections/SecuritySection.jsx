@@ -185,6 +185,7 @@ function LoginHistory() {
         <TableHead>
           <TableRow>
             <TableCell>When</TableCell>
+            <TableCell>Method</TableCell>
             <TableCell>Result</TableCell>
             <TableCell>IP address</TableCell>
           </TableRow>
@@ -193,6 +194,7 @@ function LoginHistory() {
           {items.map((item) => (
             <TableRow key={item.id}>
               <TableCell>{formatTime(item.occurredAt, 'minutes')}</TableCell>
+              <TableCell>{item.method === 'google' ? 'Google' : 'Password'}</TableCell>
               <TableCell>
                 <Chip
                   size="small"
