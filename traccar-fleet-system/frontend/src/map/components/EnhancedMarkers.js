@@ -316,9 +316,9 @@ const EnhancedMarkers = ({
           15, 16,
           20, 20
         ],
-        'circle-color': 'rgba(6, 182, 212, 0.3)',
+        'circle-color': 'rgba(176, 141, 39, 0.35)',
         'circle-stroke-width': 2,
-        'circle-stroke-color': '#06b6d4',
+        'circle-stroke-color': '#B08D27',
         'circle-opacity': 0.8,
       },
     });

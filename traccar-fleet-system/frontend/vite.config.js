@@ -719,7 +719,7 @@ export default defineConfig(({ mode }) => {
         short_name: 'NUMZTRAK',
         name: 'NUMZTRAK - Professional Fleet Management',
         description: 'Real-time fuel request management for fleet operations',
-        theme_color: '#0A2540',
+        theme_color: '#F6F6F4',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait-primary',

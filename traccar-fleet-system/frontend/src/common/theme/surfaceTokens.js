@@ -4,27 +4,27 @@
  */
 
 export const lightSurfaces = {
-  app: '#FFFFFF',
-  workspace: '#F9FAFB',
+  app: '#F6F6F4',
+  workspace: '#EFEEEB',
   card: '#FFFFFF',
-  cardHover: '#F9FAFB',
+  cardHover: '#FAFAF8',
   elevated: '#FFFFFF',
-  border: '#E5E7EB',
-  borderSubtle: '#F3F4F6',
-  textOnSurface: '#111827',
-  textMutedOnSurface: '#6B7280',
+  border: '#E3E2DD',
+  borderSubtle: '#EFEEEA',
+  textOnSurface: '#1D1C19',
+  textMutedOnSurface: '#65635C',
 };
 
 export const darkSurfaces = {
-  app: '#0A0F2A',
-  workspace: 'rgba(15, 25, 55, 0.7)',
-  card: 'rgba(20, 30, 60, 0.8)',
-  cardHover: 'rgba(30, 40, 70, 0.9)',
-  elevated: '#1A2345',
-  border: 'rgba(255, 255, 255, 0.1)',
-  borderSubtle: 'rgba(255, 255, 255, 0.06)',
-  textOnSurface: '#F1F5F9',
-  textMutedOnSurface: '#94A3B8',
+  app: '#121211',
+  workspace: '#181817',
+  card: '#1C1C1A',
+  cardHover: '#222220',
+  elevated: '#262624',
+  border: '#31312E',
+  borderSubtle: '#272725',
+  textOnSurface: '#ECEBE6',
+  textMutedOnSurface: '#A3A199',
 };
 
 /**

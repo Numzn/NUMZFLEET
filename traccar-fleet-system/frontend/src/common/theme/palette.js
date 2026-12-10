@@ -13,38 +13,43 @@ export default (server, darkMode) => {
         paper: darkSurfaces.card,
       },
       primary: {
-        main: c.primary,
-        light: '#60A5FA',
-        dark: c.primaryDark,
+        main: '#D6B14A',
+        light: '#E6C970',
+        dark: '#BF9B38',
+        contrastText: '#1D1C19',
       },
       secondary: {
-        main: c.info,
-        light: '#38BDF8',
-        dark: c.primaryDark,
+        main: '#E6C970',
+        light: '#F0DA94',
+        dark: '#BF9B38',
+        contrastText: '#1D1C19',
       },
       text: {
         primary: darkSurfaces.textOnSurface,
         secondary: darkSurfaces.textMutedOnSurface,
-        disabled: '#64748B',
+        disabled: '#6F6D66',
       },
       success: {
-        main: c.success,
+        main: '#4DBA85',
         light: '#34D399',
       },
       warning: {
-        main: c.warning,
+        main: '#E8924A',
         light: '#FBBF24',
       },
       error: {
-        main: c.critical,
+        main: '#EA6F63',
         light: '#F87171',
+      },
+      info: {
+        main: '#6EA8E8',
       },
       divider: darkSurfaces.border,
       neutral: {
         main: grey[500],
       },
       geometry: {
-        main: c.primary,
+        main: '#5B93D6',
       },
       alwaysDark: {
         main: darkSurfaces.elevated,
@@ -64,9 +69,9 @@ export default (server, darkMode) => {
       dark: c.primaryDark,
     },
     secondary: {
-      main: c.info,
-      light: c.infoLight,
-      dark: c.primaryDark,
+      main: '#7A6119',
+      light: '#F3EBD0',
+      dark: '#5E4A12',
     },
     text: {
       primary: lightSurfaces.textOnSurface,
@@ -85,12 +90,15 @@ export default (server, darkMode) => {
       main: c.critical,
       light: c.criticalLight,
     },
+    info: {
+      main: c.info,
+    },
     divider: lightSurfaces.border,
     neutral: {
       main: grey[500],
     },
     geometry: {
-      main: c.primary,
+      main: c.info,
     },
     alwaysDark: {
       main: lightSurfaces.textOnSurface,

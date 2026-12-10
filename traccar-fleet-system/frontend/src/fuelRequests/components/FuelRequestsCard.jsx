@@ -105,18 +105,18 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   statCardFulfilled: {
-    backgroundColor: theme.palette.mode === 'dark' ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.08)',
-    borderColor: theme.palette.mode === 'dark' ? 'rgba(59, 130, 246, 0.3)' : 'rgba(59, 130, 246, 0.2)',
+    backgroundColor: theme.palette.mode === 'dark' ? 'rgba(176, 141, 39, 0.15)' : 'rgba(176, 141, 39, 0.08)',
+    borderColor: theme.palette.mode === 'dark' ? 'rgba(176, 141, 39, 0.3)' : 'rgba(176, 141, 39, 0.2)',
     '&.active': {
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(59, 130, 246, 0.25)' : 'rgba(59, 130, 246, 0.15)',
-      borderColor: '#3B82F6',
+      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(176, 141, 39, 0.25)' : 'rgba(176, 141, 39, 0.15)',
+      borderColor: 'var(--color-brand-accent)',
     },
     '& .stat-icon': {
-      color: '#3B82F6',
-      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(59, 130, 246, 0.2)' : 'rgba(59, 130, 246, 0.15)',
+      color: 'var(--color-brand-accent)',
+      backgroundColor: theme.palette.mode === 'dark' ? 'rgba(176, 141, 39, 0.2)' : 'rgba(176, 141, 39, 0.15)',
     },
     '& .stat-value': {
-      color: '#3B82F6',
+      color: 'var(--color-brand-accent)',
     },
     '& .stat-label': {
       color: theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(0, 0, 0, 0.6)',
@@ -262,7 +262,7 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   requestCardNew: {
-    borderLeft: '3px solid #3B82F6',
+    borderLeft: '3px solid var(--color-brand-accent)',
   },
   requestCardWarning: {
     borderLeft: '3px solid #F59E0B',
@@ -928,7 +928,7 @@ const FuelRequestsCard = () => {
           
           {renderDateGroup(
             'TODAY',
-            <TodayIcon sx={{ color: '#3B82F6' }} />,
+            <TodayIcon sx={{ color: 'var(--color-brand-accent)' }} />,
             filteredAndGroupedRequests.today,
             'today'
           )}

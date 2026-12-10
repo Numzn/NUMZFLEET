@@ -7,7 +7,6 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { alpha } from '@mui/material/styles';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
@@ -16,12 +15,12 @@ import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { fuelApiAuthHeaders } from '../../config/fuelApiAuth.js';
 
 const PRIMARY_FUEL_ITEMS = [
-  { key: 'petrol',   label: 'Petrol',   color: '#67e8f9' },
-  { key: 'diesel',   label: 'Diesel',   color: '#fbbf24' },
+  { key: 'petrol',   label: 'Petrol' },
+  { key: 'diesel',   label: 'Diesel' },
 ];
 const MORE_FUEL_ITEMS = [
-  { key: 'kerosene', label: 'Kerosene', color: '#86efac' },
-  { key: 'jetA1',    label: 'Jet A-1',  color: '#c4b5fd' },
+  { key: 'kerosene', label: 'Kerosene' },
+  { key: 'jetA1',    label: 'Jet A-1' },
 ];
 
 const parsePublicInsightPrices = (text) => {
@@ -177,22 +176,22 @@ const ErbPricesCard = () => {
     return Number.isFinite(parsed) ? parsed.toFixed(2) : null;
   };
 
-  const renderPrice = (key, label, color, compact = false) => (
+  const renderPrice = (key, label, compact = false) => (
     <Box
       key={key}
       sx={{
         px: 1.25,
         py: compact ? 0.75 : 1,
         borderRadius: '10px',
-        backgroundColor: alpha(color, 0.08),
-        border: `1px solid ${alpha(color, 0.18)}`,
+        backgroundColor: 'var(--surface-card)',
+        border: '1px solid var(--surface-border)',
       }}
     >
-      <Typography sx={{ color: alpha(color, 0.82), fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', mb: 0.25 }}>
+      <Typography sx={{ color: 'text.secondary', fontSize: '0.62rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', mb: 0.25 }}>
         {label}
       </Typography>
       {loading ? (
-        <Skeleton variant="text" width="60%" sx={{ bgcolor: alpha(color, 0.12) }} />
+        <Skeleton variant="text" width="60%" sx={{ bgcolor: 'var(--surface-workspace)' }} />
       ) : error ? (
         <Typography sx={{ color: 'var(--color-critical)', fontSize: '0.78rem', fontWeight: 700 }}>—</Typography>
       ) : (
@@ -250,13 +249,13 @@ const ErbPricesCard = () => {
 
       {/* Primary: Petrol + Diesel */}
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1, position: 'relative', zIndex: 1 }}>
-        {PRIMARY_FUEL_ITEMS.map(({ key, label, color }) => renderPrice(key, label, color))}
+        {PRIMARY_FUEL_ITEMS.map(({ key, label }) => renderPrice(key, label))}
       </Box>
 
       {/* Secondary: expand for the rest */}
       {expanded && (
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1, mt: 1, position: 'relative', zIndex: 1 }}>
-          {MORE_FUEL_ITEMS.map(({ key, label, color }) => renderPrice(key, label, color, true))}
+          {MORE_FUEL_ITEMS.map(({ key, label }) => renderPrice(key, label, true))}
         </Box>
       )}
 

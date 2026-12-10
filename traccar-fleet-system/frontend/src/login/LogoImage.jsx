@@ -84,7 +84,7 @@ const LogoImage = ({ color, style }) => {
         e.target.parentNode.style.display = 'flex';
         e.target.parentNode.style.alignItems = 'center';
         e.target.parentNode.style.justifyContent = 'center';
-        e.target.parentNode.style.backgroundColor = '#06b6d4';
+        e.target.parentNode.style.backgroundColor = '#B08D27';
         e.target.parentNode.style.color = 'white';
         e.target.parentNode.style.fontWeight = 'bold';
         e.target.parentNode.textContent = 'NUMZTRAK';

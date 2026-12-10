@@ -102,7 +102,7 @@ export default {
       {
         props: { variant: 'priority' },
         style: {
-          border: `2px solid ${c.primary}`,
+          border: '2px solid var(--color-primary)',
         },
       },
       {

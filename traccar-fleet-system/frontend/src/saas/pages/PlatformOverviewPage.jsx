@@ -89,7 +89,7 @@ const useStyles = makeStyles()((theme) => ({
     height: 32,
     borderRadius: '50%',
     backgroundColor: theme.palette.primary.main,
-    color: 'white',
+    color: theme.palette.primary.contrastText,
     fontWeight: 700,
     fontSize: '1.1rem',
   },

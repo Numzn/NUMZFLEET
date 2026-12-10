@@ -100,17 +100,17 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   menuItemActive: {
-    backgroundColor: 'var(--color-primary-light)',
-    color: 'var(--color-primary)',
+    backgroundColor: 'var(--color-selected)',
+    color: 'var(--color-text-primary)',
     '&:hover': {
-      backgroundColor: 'var(--color-primary-light)',
+      backgroundColor: 'var(--color-selected)',
     },
     '& .MuiListItemIcon-root': {
-      color: 'var(--color-primary)',
+      color: 'var(--color-text-primary)',
     },
     '& .MuiListItemText-primary': {
       fontWeight: 600,
-      color: 'var(--color-primary)',
+      color: 'var(--color-text-primary)',
     },
     '&::before': {
       content: '""',
@@ -119,7 +119,7 @@ const useStyles = makeStyles()((theme) => ({
       top: '20%',
       bottom: '20%',
       width: '3px',
-      backgroundColor: 'var(--color-primary)',
+      backgroundColor: 'var(--color-brand-accent)',
       borderRadius: '0 3px 3px 0',
     },
   },
@@ -131,7 +131,7 @@ const useStyles = makeStyles()((theme) => ({
     },
   },
   menuItemIconActive: {
-    color: theme.palette.primary.main,
+    color: theme.palette.text.primary,
   },
   menuItemText: {
     '& .MuiListItemText-primary': {

@@ -1,5 +1,5 @@
 import { Box, Typography } from '@mui/material';
-import { alpha, useTheme } from '@mui/material/styles';
+import { useTheme } from '@mui/material/styles';
 
 /** One compact status pill: count + label, tinted by semantic color. */
 function StatusPill({ value, label, color }) {
@@ -12,9 +12,9 @@ function StatusPill({ value, label, color }) {
         justifyContent: 'center',
         gap: 0.5,
         py: 1,
-        borderRadius: '12px',
-        backgroundColor: alpha(color, 0.08),
-        border: `1px solid ${alpha(color, 0.18)}`,
+        borderRadius: 'var(--radius-md)',
+        backgroundColor: 'var(--surface-card)',
+        border: '1px solid var(--surface-border)',
       }}
     >
       <Typography sx={{ fontWeight: 800, fontSize: '1.05rem', lineHeight: 1, color }}>

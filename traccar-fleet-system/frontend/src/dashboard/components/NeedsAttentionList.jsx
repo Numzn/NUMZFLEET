@@ -19,9 +19,9 @@ export default function NeedsAttentionList({ items = [] }) {
           gap: 1,
           px: 1.5,
           py: 1.25,
-          borderRadius: '12px',
-          border: `1px solid ${alpha(theme.palette.success.main, 0.2)}`,
-          backgroundColor: alpha(theme.palette.success.main, 0.06),
+          borderRadius: 'var(--radius-md)',
+          border: '1px solid var(--surface-border)',
+          backgroundColor: 'var(--surface-card)',
         }}
       >
         <CheckCircleOutlineIcon sx={{ fontSize: '1.1rem', color: theme.palette.success.main }} />
@@ -46,12 +46,12 @@ export default function NeedsAttentionList({ items = [] }) {
             gap: 1,
             px: 1.25,
             py: 0.9,
-            borderRadius: '12px',
+            borderRadius: 'var(--radius-md)',
             cursor: item.onClick ? 'pointer' : 'default',
-            border: `1px solid ${alpha(item.tone, 0.28)}`,
-            backgroundColor: alpha(item.tone, 0.08),
+            border: '1px solid var(--surface-border)',
+            backgroundColor: 'var(--surface-card)',
             transition: 'background-color 120ms ease',
-            '&:hover': item.onClick ? { backgroundColor: alpha(item.tone, 0.15) } : undefined,
+            '&:hover': item.onClick ? { backgroundColor: 'var(--surface-card-hover)' } : undefined,
           }}
         >
           <Box
