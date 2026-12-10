@@ -11,7 +11,7 @@ export const requireAuth = (req, res, next) => {
   if (!req.user) {
     return res.status(401).json({
       error: 'Authentication required',
-      message: 'Please log in to Traccar first',
+      message: 'Please sign in first',
     });
   }
   next();
@@ -26,14 +26,14 @@ export const requireRealAuth = (req, res, next) => {
   if (!req.user) {
     return res.status(401).json({
       error: 'Authentication required',
-      message: 'Please log in to Traccar first',
+      message: 'Please sign in first',
     });
   }
   
   if (req.user.synthetic) {
     return res.status(401).json({
       error: 'Real authentication required',
-      message: 'This operation requires a real Traccar session',
+      message: 'Please sign in again to do this',
     });
   }
   
@@ -51,7 +51,7 @@ export const requireOwner = (getResourceOwnerId) => (req, res, next) => {
   if (!req.user) {
     return res.status(401).json({
       error: 'Authentication required',
-      message: 'Please log in to Traccar first',
+      message: 'Please sign in first',
     });
   }
   

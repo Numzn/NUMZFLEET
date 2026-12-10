@@ -23,7 +23,7 @@ export async function loginWithTraccarBridge(req, res) {
     if (numzUser && numzUser.passwordHash) {
       await audit({ email, outcome: 'failed', method: 'numztrak' });
       return res.status(501).json({
-        error: 'NumzTrak password login not yet enabled for this user; use Traccar credentials',
+        error: 'Password sign-in is not set up for this account yet',
       });
     }
 
@@ -58,7 +58,7 @@ export async function loginWithTraccarBridge(req, res) {
       user = JSON.parse(responseText);
     } catch {
       await audit({ email, outcome: 'error' });
-      return res.status(502).json({ error: 'Invalid Traccar session response' });
+      return res.status(502).json({ error: 'Sign-in failed. Please try again.' });
     }
 
     const tenant = await resolveCompanyContextForTraccarUser(user);

@@ -10,7 +10,7 @@ export const getFuelRequest = async (req, res) => {
     if (!req.user) {
       return res.status(401).json({
         error: 'Authentication required',
-        message: 'Please log in to Traccar first',
+        message: 'Please sign in first',
       });
     }
 

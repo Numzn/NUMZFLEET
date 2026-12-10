@@ -34,7 +34,7 @@ const createProxyHandler = (reportName) => async (req, res) => {
   } catch (error) {
     console.error(`Error proxying /api/reports/${reportName}:`, error);
     res.status(502).json({
-      error: `Failed to load report '${reportName}' from Traccar`,
+      error: `Failed to load report '${reportName}' from the tracking server`,
       details: error.message,
     });
   }

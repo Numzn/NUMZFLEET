@@ -3,7 +3,7 @@ const BLOCKED_REASON_MESSAGES = {
   no_device_assignment: 'No tracker is assigned to this vehicle.',
   traccar_command_api_not_configured: 'Remote commands are not configured on this server.',
   traccar_service_account_auth_failed:
-    'Remote command API is configured, but the service account could not sign in. Confirm the NUMZFLEET System user exists in Traccar with the password in backend/.env.',
+    'Remote command API is configured, but the service account could not sign in. Confirm the NUMZFLEET System user exists on the tracking server with the password in backend/.env.',
   capability_check_failed: 'Remote command API is configured, but capability check failed. Try again or check tracker connectivity.',
   protocol_unsupported: 'Remote command API configured. This tracker does not support engine stop or resume.',
 };

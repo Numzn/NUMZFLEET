@@ -105,40 +105,14 @@ const LoginInsights = () => {
   }
 
   return (
-    <Box
-      sx={{
-        width: '100%',
-        maxWidth: (theme) => theme.spacing(52),
-        mb: 2,
-        px: 0.5,
-        borderLeft: (theme) => `3px solid ${theme.palette.primary.main}`,
-        pl: 1.75,
-        py: 0.25,
-      }}
-    >
+    <Box sx={{ mb: 3.5, textAlign: 'center' }}>
       {primary ? (
-        <Typography
-          variant="body2"
-          sx={{
-            color: 'text.primary',
-            fontWeight: 500,
-            letterSpacing: '0.01em',
-            lineHeight: 1.45,
-          }}
-        >
-          {primary}
+        <Typography variant="body2" sx={{ fontWeight: 600, whiteSpace: 'pre-wrap' }}>
+          {primary.replace(/\s*\|\s*/g, '   \u00b7   ')}
         </Typography>
       ) : null}
       {secondary ? (
-        <Typography
-          variant="caption"
-          sx={{
-            display: 'block',
-            mt: primary ? 0.5 : 0,
-            color: 'text.secondary',
-            lineHeight: 1.4,
-          }}
-        >
+        <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>
           {secondary}
         </Typography>
       ) : null}
