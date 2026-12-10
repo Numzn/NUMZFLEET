@@ -147,7 +147,7 @@ export const unskipVehicle = async (req, res) => {
 
 export const getForecast = async (req, res) => {
   try {
-    const forecast = await getOperationForecast(req.user, req.params.id);
+    const forecast = await getOperationForecast(req.user, req.params.id, req.auth?.companyId);
     return res.json(forecast);
   } catch (error) {
     return handleError(res, error, 'Get forecast error', 'Failed to get forecast');
@@ -156,7 +156,7 @@ export const getForecast = async (req, res) => {
 
 export const regenerateForecast = async (req, res) => {
   try {
-    const forecast = await regenerateOperationForecast(req.user, req.params.id);
+    const forecast = await regenerateOperationForecast(req.user, req.params.id, req.auth?.companyId);
     return res.json(forecast);
   } catch (error) {
     return handleError(res, error, 'Regenerate forecast error', 'Failed to regenerate forecast');
@@ -315,7 +315,7 @@ export const patchInvoice = async (req, res) => {
 
 export const suggestVehicles = async (req, res) => {
   try {
-    const data = await suggestVehiclesForFueling(req.user, req.query || {});
+    const data = await suggestVehiclesForFueling(req.user, req.query || {}, req.auth?.companyId);
     return res.json(data);
   } catch (error) {
     return handleError(res, error, 'Suggest vehicles for fueling error', 'Failed to suggest vehicles');

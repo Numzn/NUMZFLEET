@@ -462,13 +462,15 @@ export async function createOperationAdjustment(user, sessionId, payload = {}, c
   };
 }
 
-export async function suggestVehiclesForFueling(user, query = {}) {
+export async function suggestVehiclesForFueling(user, query = {}, companyId = null) {
   const limit = Math.min(Math.max(Number(query.limit) || 40, 1), 100);
   let excludeIds = [];
 
   if (query.excludeSessionId != null && query.excludeSessionId !== '') {
     const session = await findSessionById(Number(query.excludeSessionId));
-    if (session && (user?.administrator || Number(session.userId) === Number(user?.id))) {
+    const sameCompanyManager = !!user?.isManager && companyId != null
+      && String(session?.companyId) === String(companyId);
+    if (session && (user?.administrator || sameCompanyManager || Number(session.userId) === Number(user?.id))) {
       const refuels = await listBySessionId(session.id);
       excludeIds = refuels.map((r) => Number(r.vehicleId));
     }

@@ -67,8 +67,14 @@ test('managers get People and Roles — and nothing engineering', () => {
   for (const path of ['/settings/people', '/settings/people/driver/9', '/settings/roles']) {
     assert.equal(allowed(path, MANAGER), true, path);
   }
-  for (const path of ['/settings/devices', '/settings/server', '/settings/device/62/command']) {
+  for (const path of ['/settings/server', '/settings/device/62/command']) {
     assert.equal(allowed(path, MANAGER), false, path);
+  }
+});
+
+test('managers manage their own trackers: list, register, edit', () => {
+  for (const path of ['/settings/devices', '/settings/device', '/settings/device/62']) {
+    assert.equal(allowed(path, MANAGER), true, path);
   }
 });
 
@@ -140,7 +146,7 @@ test('the sidebar never lists generic Traccar administration', () => {
 test('the sidebar shows exactly the NUMZFLEET sections each kind of user is entitled to', () => {
   assert.deepEqual(sidebarLabels(NOBODY), ['Overview', 'Profile', 'Security', 'Preferences', 'Notifications']);
   assert.deepEqual(sidebarLabels(MANAGER), [
-    'Overview', 'Profile', 'Security', 'Preferences', 'Notifications', 'People', 'Roles',
+    'Overview', 'Profile', 'Security', 'Preferences', 'Notifications', 'People', 'Roles', 'Devices',
   ]);
   assert.deepEqual(sidebarLabels(TECHNICIAN), [
     'Overview', 'Profile', 'Security', 'Preferences', 'Notifications', 'Devices',

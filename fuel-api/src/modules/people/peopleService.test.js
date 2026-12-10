@@ -5,7 +5,7 @@ import { Op } from 'sequelize';
 
 import {
   listCompanyPeople, getCompanyPerson, createCompanyPerson, updateCompanyPerson, deleteCompanyPerson,
-  selectPersonFields, PERSON_FIELDS,
+  selectPersonFields, PERSON_FIELDS, PATCHABLE_FIELDS,
 } from './peopleService.js';
 import { assignRoleToUser, removeRoleFromUser } from '../roles/rolesService.js';
 import { requireAuth, requireManager } from '../../middleware/authGates.js';
@@ -16,6 +16,14 @@ import { DEFAULT_COMPANY_ID } from '../../models/Company.js';
 // ---------------------------------------------------------------------------
 // Field whitelist — pure, no Postgres or Traccar required, runs in CI.
 // ---------------------------------------------------------------------------
+
+describe('PATCHABLE_FIELDS — what a company manager may change on a person', () => {
+  it('never includes the flags that reach across companies on the tracking server', () => {
+    for (const field of ['administrator', 'userLimit', 'deviceLimit']) {
+      assert.equal(PATCHABLE_FIELDS.includes(field), false, field);
+    }
+  });
+});
 
 describe('selectPersonFields — whitelist, no Traccar or DB required', () => {
   it('keeps exactly the fields PeopleSection renders and drops everything else, including totpKey', () => {

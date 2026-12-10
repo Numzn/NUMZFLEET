@@ -34,7 +34,7 @@ import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
 import ArrowBackOutlinedIcon from '@mui/icons-material/ArrowBackOutlined';
 import usePersistedState from '../util/usePersistedState';
-import { useAdministrator, useManager, useRestriction } from '../util/permissions';
+import { useManager, useRestriction } from '../util/permissions';
 import useFeatures from '../util/useFeatures';
 import LogoImage from '../../login/LogoImage';
 import { TOPBAR_HEIGHT } from '../styles/topbarStyles';
@@ -180,7 +180,6 @@ const UnifiedSidebar = ({
   const t = useTranslation();
 
   const readonly = useRestriction('readonly');
-  const admin = useAdministrator();
   const manager = useManager();
   const features = useFeatures();
   const user = useSelector((state) => state.session.user);
@@ -307,7 +306,6 @@ const UnifiedSidebar = ({
       pendingFuelCount,
       maintenanceBadge,
       manager,
-      admin,
       readonly,
       features,
       externalSystemItems,
@@ -323,7 +321,6 @@ const UnifiedSidebar = ({
     pendingFuelCount,
     maintenanceBadge,
     manager,
-    admin,
     readonly,
     features,
     externalSystemItems,

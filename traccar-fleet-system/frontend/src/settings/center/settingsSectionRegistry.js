@@ -227,7 +227,8 @@ export function isSettingsSectionVisible(section, {
 } = {}) {
   if (section.requiresRole === 'manager' && !manager) return false;
   if (section.requiresRole === 'admin' && !admin) return false;
-  if (section.requiresRole === 'technician' && !technician) return false;
+  // A manager can do whatever a technician can: the API already lets managers register trackers.
+  if (section.requiresRole === 'technician' && !technician && !manager) return false;
   // Real enforcement is server-side (requirePlatformOwner in authGates.js,
   // which checks req.auth.isSuperAdmin — company_id IS NULL). useSuperAdmin()
   // is a looser frontend proxy for this (documented gap in

@@ -4,6 +4,7 @@ import {
 } from '@mui/material';
 import { makeStyles } from 'tss-react/mui';
 import { useSelector, useDispatch, shallowEqual } from 'react-redux';
+import { useManager } from '../../common/util/permissions';
 import { useMemo, useState } from 'react';
 import LocalGasStationIcon from '@mui/icons-material/LocalGasStation';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -318,6 +319,7 @@ const FuelRequestsCard = () => {
   
   const devices = useSelector((state) => state.devices.items);
   const user = useSelector((state) => state.session.user);
+  const manager = useManager();
   const { getDisplayForDevice } = useVehicleDisplayContext();
   
   // State management
@@ -719,7 +721,7 @@ const FuelRequestsCard = () => {
             )}
           </Box>
 
-          {user?.administrator && request.status === 'pending' && (
+          {manager && request.status === 'pending' && (
             <Box className={classes.requestActions}>
               <Button
                 size="small"

@@ -116,7 +116,6 @@ export function getCustomerNavigation({
   pendingFuelCount = 0,
   maintenanceBadge = 0,
   manager = false,
-  admin = false,
   readonly = false,
   features = {},
   readonly: isReadonly = false,
@@ -155,7 +154,7 @@ export function getCustomerNavigation({
           title: 'Geofences',
           path: '/geofences',
           icon: PlaceOutlinedIcon,
-          show: admin && !isReadonly,
+          show: manager && !isReadonly,
         },
         {
           title: 'Fueling Day',

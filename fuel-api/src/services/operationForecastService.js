@@ -56,11 +56,11 @@ async function buildForecastForSession(session) {
   };
 }
 
-export async function getOperationForecast(user, sessionId) {
+export async function getOperationForecast(user, sessionId, companyId) {
   const session = await findSessionById(sessionId, {
     include: [{ model: OperationSessionRefuel, as: 'refuels' }],
   });
-  assertCanAccessSession(session, user);
+  assertCanAccessSession(session, user, companyId);
   await ensureAssignedVehiclesSeededForDraft(user, session, { companyId: session.companyId });
   const seeded = await findSessionById(sessionId, {
     include: [{ model: OperationSessionRefuel, as: 'refuels' }],
@@ -74,9 +74,9 @@ export async function getOperationForecast(user, sessionId) {
   return forecast;
 }
 
-export async function regenerateOperationForecast(user, sessionId) {
+export async function regenerateOperationForecast(user, sessionId, companyId) {
   const session = await findSessionById(sessionId);
-  assertCanAccessSession(session, user);
+  assertCanAccessSession(session, user, companyId);
   await maybePersistLock(session);
   await assertOperationWritable(session, 'Cannot regenerate forecast on a locked operation');
 

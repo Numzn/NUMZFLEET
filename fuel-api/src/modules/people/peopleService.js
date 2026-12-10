@@ -26,7 +26,8 @@ export function selectPersonFields(traccarUser) {
 }
 
 /** Fields a caller may change via PATCH — never `id`, and never anything not in PERSON_FIELDS's own write-relevant subset. */
-const PATCHABLE_FIELDS = ['name', 'email', 'phone', 'administrator', 'disabled', 'attributes', 'expirationTime'];
+// `administrator` is deliberately absent: on the tracking server it crosses every company.
+export const PATCHABLE_FIELDS = ['name', 'email', 'phone', 'disabled', 'attributes', 'expirationTime'];
 
 function requireCompanyId(req) {
   const companyId = req.auth?.companyId;

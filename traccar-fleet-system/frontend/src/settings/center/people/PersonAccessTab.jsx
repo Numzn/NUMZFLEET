@@ -10,7 +10,7 @@ import { updatePerson } from './personApi';
 
 /**
  * Access has two layers here, both editable on this tab. The switches/select
- * below still write Traccar's own administrator/isManager/attributes.numzRole
+ * below still write Traccar's own isManager/attributes.numzRole
  * fields directly — kept for compatibility during the transition, not because
  * they're the authority. NUMZFLEET Roles (via EditRolesDialog, reusing the
  * same /api/roles endpoints RolesSection reads) is the actual source of
@@ -26,7 +26,6 @@ export default function PersonAccessTab({
     const attributes = p.attributes || {};
     const numzRole = attributes.numzRole || attributes.numz_role || '';
     return {
-      administrator: !!p.administrator,
       manager: attributes.isManager === true || attributes.isManager === 'true' || p.isManager === true,
       operationalRole: numzRole === 'technician' || numzRole === 'dispatcher' ? numzRole : '',
       active: !p.disabled,
@@ -92,7 +91,6 @@ export default function PersonAccessTab({
 
       await updatePerson({
         ...person,
-        administrator: draft.administrator,
         disabled: !draft.active,
         attributes,
       }, currentUser);
@@ -130,28 +128,13 @@ export default function PersonAccessTab({
         <FormControlLabel
           control={(
             <Switch
-              checked={draft.administrator}
-              onChange={(e) => setDraft({ ...draft, administrator: e.target.checked })}
-              disabled={!canManage || saving}
-            />
-          )}
-          label="Administrator"
-        />
-        <FormControlLabel
-          control={(
-            <Switch
-              checked={draft.administrator || draft.manager}
+              checked={draft.manager}
               onChange={(e) => setDraft({ ...draft, manager: e.target.checked })}
-              disabled={!canManage || saving || draft.administrator}
+              disabled={!canManage || saving}
             />
           )}
           label="Manager"
         />
-        {draft.administrator && (
-          <Typography variant="caption" sx={{ color: 'var(--color-text-secondary)', ml: 6 }}>
-            Administrators already have manager access.
-          </Typography>
-        )}
       </Stack>
 
       <FormControl size="small" sx={{ maxWidth: 320 }} disabled={!canManage || saving}>

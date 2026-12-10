@@ -3,7 +3,7 @@ import { BottomNavigation, BottomNavigationAction, Box } from '@mui/material';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { useAdministrator, useManager, useRestriction } from '../util/permissions';
+import { useManager, useRestriction } from '../util/permissions';
 import useFeatures from '../util/useFeatures';
 import { getCustomerNavigation } from '../util/navigationResolver';
 import { pickTabs, activeTab } from '../util/mobileNav.js';
@@ -17,7 +17,6 @@ const HEIGHT = 58;
 export default function MobileTabBar({ onMore }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const admin = useAdministrator();
   const manager = useManager();
   const readonly = useRestriction('readonly');
   const features = useFeatures();
@@ -25,7 +24,7 @@ export default function MobileTabBar({ onMore }) {
 
   const tabs = pickTabs(user
     ? getCustomerNavigation({
-      admin, manager, readonly, features,
+      manager, readonly, features,
     })
     : []);
 
